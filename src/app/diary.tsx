@@ -4,6 +4,7 @@ import { Foods } from "./foods";
 import { appPath } from "@/paths";
 import { Pencil } from "lucide-react";
 import { useTracking, UsagePanel } from "./tracking";
+import { Composition } from "./composition";
 import { Week } from "./week";
 import { Weights } from "./weights";
 import {
@@ -199,6 +200,7 @@ export default function Diary({
       )}
       <div hidden={tab !== "Progreso"}>
         {tab === "Progreso" && !demo && <Week today={today} />}
+        <Composition today={today} demo={demo} />
         <Weights
           today={today}
           demo={demo}

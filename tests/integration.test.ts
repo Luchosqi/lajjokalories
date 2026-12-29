@@ -1,3 +1,4 @@
+import * as composition from "../src/app/api/composition/route";
 import { GET as report } from "../src/app/api/reports/route";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -53,6 +54,30 @@ test(
     const a = await account(),
       b = await account(),
       date = "2026-01-01";
+    const measurement = { date, source: "Casa", waistCm: 86 };
+    const createMeasurement = (data: object) =>
+      composition.POST(req("composition", a, data));
+    assert.equal(
+      (await createMeasurement({ date, source: "Casa" })).status,
+      400,
+    );
+    assert.equal(
+      (await createMeasurement({ ...measurement, userId: "otro" })).status,
+      400,
+    );
+    const saved = await createMeasurement(measurement);
+    assert.equal(saved.status, 201);
+    const measurementId = (await saved.json()).id;
+    assert.deepEqual(
+      await (await composition.GET(req("composition", b))).json(),
+      [],
+    );
+    const del = (cookie: string) =>
+      composition.DELETE(
+        req("composition?id=" + measurementId, cookie, undefined, "DELETE"),
+      );
+    assert.equal((await del(b)).status, 404);
+    assert.equal((await del(a)).status, 200);
     const created = await meals.POST(
       req("meals", a, {
         name: "Pan",

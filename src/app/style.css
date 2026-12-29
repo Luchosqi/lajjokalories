@@ -763,3 +763,28 @@ main > a {
     gap: 1px;
   }
 }
+.body-log {
+  margin-bottom: 16px;
+}
+.body-log p {
+  text-align: left;
+  line-height: 1.5;
+}
+.body-log select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 12px;
+  background: #101210;
+  color: white;
+}
+.body-log .pair label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.body-log .weekly h2 {
+  margin: 6px 0;
+  color: var(--accent);
+}
