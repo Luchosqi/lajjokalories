@@ -167,3 +167,18 @@ test("cancela la solicitud al vencer el plazo", async (t) => {
   await assert.rejects(analyzeMeal(await photo), { code: "timeout" });
   assert.equal(timer.mock.calls[0].arguments[0], 15000);
 });
+test("una descripción solo envía el texto y una etiqueta no inventa ajustes", async (t) => {
+  const mock = mockProvider(t, async () => reply(draft));
+  const result = await analyzeMeal("una marraqueta con palta");
+  assert.equal(result.meal?.name, meal.name);
+  const payload = JSON.parse(String(mock.mock.calls[0].arguments[1]?.body));
+  assert.equal(payload.messages[1].content, "una marraqueta con palta");
+  assert.match(payload.messages[0].content, /descripción/);
+  await assert.rejects(analyzeMeal(await photo, true), {
+    code: "invalid_response",
+  });
+  assert.match(
+    String(mock.mock.calls[1].arguments[1]?.body),
+    /tabla nutricional/,
+  );
+});

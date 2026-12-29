@@ -162,3 +162,23 @@ test(
     });
   },
 );
+test("el consentimiento fotográfico no autoriza texto ni datos vacíos", async () => {
+  const { POST } = visionHandlers(session);
+  const send = (body: string, consent = false) =>
+    POST(
+      new Request(origin + "/lajjokalories/api/vision", {
+        method: "POST",
+        headers: {
+          origin,
+          "content-type": "text/plain",
+          "x-photo-consent": "yes",
+          "x-text-consent": consent ? "yes" : "no",
+        },
+        body,
+      }),
+    );
+  assert.equal((await send("pan")).status, 403);
+  assert.equal((await send("  ", true)).status, 400);
+  assert.equal((await send("x".repeat(801), true)).status, 400);
+  assert.equal((await send("x".repeat(3201), true)).status, 413);
+});
