@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { request } from "./account";
+import { useEffect, useState, useRef } from "react";
 import {
   Flame,
   Plus,
@@ -32,40 +33,83 @@ const macros = [
   ["carbs", "Carbohidratos", 240, "#ad9aff"],
   ["fat", "Grasas", 70, "#ffae79"],
 ] as const;
-export default function Diary({ today }: { today: string }) {
+export default function Diary({
+  today,
+  demo = false,
+}: {
+  today: string;
+  demo?: boolean;
+}) {
   const [day, select] = useState(today);
-  const [meals, update] = useState<Meal[]>([
-    {
-      id: "a",
-      date: today,
-      time: "08:15",
-      name: "Tostadas con palta y huevo",
-      kcal: 420,
-      protein: 22,
-      carbs: 47,
-      fat: 16,
-    },
-    {
-      id: "b",
-      date: today,
-      time: "13:30",
-      name: "Pollo con arroz y ensalada",
-      kcal: 685,
-      protein: 52,
-      carbs: 81,
-      fat: 17,
-    },
-    {
-      id: "c",
-      date: today,
-      time: "16:20",
-      name: "Yogur con arándanos",
-      kcal: 175,
-      protein: 14,
-      carbs: 22,
-      fat: 3,
-    },
-  ]);
+  const [meals, update] = useState<Meal[]>(
+    demo
+      ? [
+          {
+            id: "a",
+            date: today,
+            time: "08:15",
+            name: "Tostadas con palta y huevo",
+            kcal: 420,
+            protein: 22,
+            carbs: 47,
+            fat: 16,
+          },
+          {
+            id: "b",
+            date: today,
+            time: "13:30",
+            name: "Pollo con arroz y ensalada",
+            kcal: 685,
+            protein: 52,
+            carbs: 81,
+            fat: 17,
+          },
+          {
+            id: "c",
+            date: today,
+            time: "16:20",
+            name: "Yogur con arándanos",
+            kcal: 175,
+            protein: 14,
+            carbs: 22,
+            fat: 3,
+          },
+        ]
+      : [],
+  );
+  const [busy, setBusy] = useState(!demo);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (demo) return;
+    let active = true;
+    setBusy(true);
+    setError("");
+    update([]);
+    request<Meal[]>("/api/meals?date=" + day)
+      .then((rows) => {
+        if (active) update(rows);
+      })
+      .catch(() => {
+        if (active) setError("No se pudo cargar el diario.");
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [day, demo]);
+  async function save(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch {
+      setError("No se pudo guardar el cambio. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const modal = useRef<HTMLDialogElement>(null);
   const { totals, balance, progress, entries } = summary(meals, day, 2100);
   const monday = shift(day, -((new Date(day + "T12:00Z").getUTCDay() + 6) % 7));
@@ -76,13 +120,28 @@ export default function Diary({ today }: { today: string }) {
           <Flame fill="currentColor" />
           LajjoKalories
         </strong>
-        <small>Demo · Sin guardar</small>
+        {demo ? (
+          <small>Demo · Sin guardar</small>
+        ) : (
+          <button
+            disabled={busy}
+            onClick={() =>
+              save(async () => {
+                await request("/api/auth/sign-out", {});
+                location.reload();
+              })
+            }
+          >
+            Cerrar sesión
+          </button>
+        )}
       </header>
       <div className="title">
         <h1>Mi diario</h1>
         <button onClick={() => select(today)}>Hoy</button>
       </div>
-      <section className="calendar" aria-label="Calendario">
+      {error && <p role="alert">{error}</p>}
+      <section inert={busy} className="calendar" aria-label="Calendario">
         <div className="month">
           <button
             aria-label="Semana anterior"
@@ -176,7 +235,10 @@ export default function Diary({ today }: { today: string }) {
             <h2>Comidas</h2>
             <span>{label(day, { day: "numeric", month: "short" })}</span>
           </div>
-          {entries.length === 0 && <p>Aún no hay comidas para este día.</p>}
+          {busy && <p role="status">Actualizando…</p>}
+          {!busy && !error && entries.length === 0 && (
+            <p>Aún no hay comidas para este día.</p>
+          )}
           {entries.map((m) => {
             const Icon =
               m.time < "11:00"
@@ -198,10 +260,19 @@ export default function Diary({ today }: { today: string }) {
                   </span>
                 </div>
                 <button
+                  disabled={busy}
                   aria-label={"Eliminar " + m.name}
                   onClick={() => {
                     if (confirm("¿Eliminar " + m.name + "?"))
-                      update(meals.filter((x) => x.id !== m.id));
+                      void save(async () => {
+                        if (!demo)
+                          await request(
+                            "/api/meals?id=" + m.id,
+                            undefined,
+                            "DELETE",
+                          );
+                        update(meals.filter((x) => x.id !== m.id));
+                      });
                   }}
                 >
                   <Trash2 size={17} />
@@ -211,11 +282,12 @@ export default function Diary({ today }: { today: string }) {
           })}
           <button
             className="primary"
+            disabled={busy}
             onClick={() => modal.current?.showModal()}
           >
             <Plus /> Registrar comida
           </button>
-          <p>Datos de ejemplo. Los cambios se pierden al recargar.</p>
+          {demo && <p>Datos de ejemplo. Los cambios se pierden al recargar.</p>}
         </section>
       </div>
       <dialog ref={modal} aria-label="Registrar comida">
@@ -226,21 +298,24 @@ export default function Diary({ today }: { today: string }) {
               data = new FormData(form);
             const name = String(data.get("name")).trim();
             if (!name) return;
-            update([
-              ...meals,
-              {
-                name,
-                id: crypto.randomUUID(),
-                date: day,
-                time: String(data.get("time")),
-                kcal: Number(data.get("kcal")),
-                protein: Number(data.get("protein")),
-                fat: Number(data.get("fat")),
-                carbs: Number(data.get("carbs")),
-              },
-            ]);
-            form.reset();
-            modal.current?.close();
+            const input = {
+              name,
+
+              date: day,
+              time: String(data.get("time")),
+              kcal: Number(data.get("kcal")),
+              protein: Number(data.get("protein")),
+              fat: Number(data.get("fat")),
+              carbs: Number(data.get("carbs")),
+            };
+            void save(async () => {
+              const row = demo
+                ? { ...input, id: crypto.randomUUID() }
+                : await request<Meal>("/api/meals", input);
+              update([...meals, row]);
+              form.reset();
+              modal.current?.close();
+            });
           }}
         >
           <div className="title">
@@ -293,7 +368,10 @@ export default function Diary({ today }: { today: string }) {
               />
             </label>
           ))}
-          <button className="primary">Agregar al diario</button>
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} className="primary">
+            Agregar al diario
+          </button>
         </form>
       </dialog>
     </main>
