@@ -1,3 +1,6 @@
+import { measurements, measurementFields } from "../composition";
+import { recipes } from "../recipes";
+import { settings, days } from "../wellness/schema";
 import { eq } from "drizzle-orm";
 import { json, privateHandler, type Session } from "../http/private";
 import { db } from "../records/db";
@@ -21,7 +24,43 @@ export function exportData(session: Session) {
           })
           .from(profiles)
           .where(eq(profiles.userId, userId));
+        const [preferences] = await tx
+          .select({
+            age: settings.age,
+            kg: settings.kg,
+            cm: settings.cm,
+            pal: settings.pal,
+            sex: settings.sex,
+          })
+          .from(settings)
+          .where(eq(settings.userId, userId));
         return {
+          settings: preferences ?? null,
+          activity: await tx
+            .select({
+              date: days.date,
+              activeKcal: days.activeKcal,
+              steps: days.steps,
+              sleepMinutes: days.sleepMinutes,
+            })
+            .from(days)
+            .where(eq(days.userId, userId))
+            .orderBy(days.date),
+          recipes: await tx
+            .select({
+              id: recipes.id,
+              name: recipes.name,
+              servings: recipes.servings,
+              ingredients: recipes.ingredients,
+            })
+            .from(recipes)
+            .where(eq(recipes.userId, userId))
+            .orderBy(recipes.name, recipes.id),
+          measurements: await tx
+            .select(measurementFields)
+            .from(measurements)
+            .where(eq(measurements.userId, userId))
+            .orderBy(measurements.date, measurements.id),
           profile: profile ?? null,
           water: await tx
             .select({ date: water.date, waterMl: water.waterMl })

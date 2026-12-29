@@ -20,7 +20,10 @@ Sin parámetros. La sesión determina el titular incluso para el administrador. 
 - `meals` añade `date` y `time` a los campos de favoritos.
 - `weights` contiene `id`, `date` y `kg`.
 
-Las cuatro colecciones vacías se representan con `[]`. Los campos nutricionales y de nombre son `name`, `kcal`, `protein`, `carbs` y `fat`. Se excluyen identificadores de usuario, credenciales, sesiones, invitaciones y tablas internas.
+- `settings` contiene los datos de la calculadora, o `null`.
+- `recipes`, `activity` y `measurements` incluyen recetas, actividad y mediciones corporales del titular. No se exporta el código de Atajos ni su digest.
+
+Las colecciones vacías se representan con `[]`. Los campos nutricionales y de nombre son `name`, `kcal`, `protein`, `carbs` y `fat`. Se excluyen identificadores de usuario, credenciales, sesiones, invitaciones y tablas internas.
 
 ## Verificación
 

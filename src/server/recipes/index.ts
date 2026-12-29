@@ -23,7 +23,7 @@ function perServing({ ingredients, servings }: RecipeInput) {
   return result;
 }
 
-const recipes = pgTable("recipes", {
+export const recipes = pgTable("recipes", {
   id: uuid().primaryKey(),
   userId: text("user_id").notNull(),
   name: text().notNull(),

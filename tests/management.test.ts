@@ -1,3 +1,5 @@
+import { addRecipe } from "../src/server/recipes";
+import { writeWellness } from "../src/server/wellness";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -69,7 +71,9 @@ test(
       await sql.end();
     });
     const download = (cookie: string, query = "") =>
-      new Request(origin + "/lajjokalories/api/export" + query, { headers: { cookie } });
+      new Request(origin + "/lajjokalories/api/export" + query, {
+        headers: { cookie },
+      });
     async function signup(email: string, invitation: string) {
       const response = await handleAuth(
         post(
@@ -127,6 +131,10 @@ test(
     check(empty, 200);
     assert.deepEqual(await empty.json(), {
       profile: null,
+      settings: null,
+      activity: [],
+      recipes: [],
+      measurements: [],
       water: [],
       favorites: [],
       meals: [],
@@ -136,13 +144,38 @@ test(
     async function seed(id: string, name: string, kg: number) {
       const meal = { name, kcal: 220, protein: 5, carbs: 30, fat: 9 };
       const profile = { ...meal, heightCm: 175, targetKg: kg };
-      await writeTracking(id, { kind: "profile", profile });
+      const settings = { age: 32, kg, cm: 175, pal: 1.6, sex: "M" };
+      await writeTracking(id, { kind: "profile", profile, settings });
+      const daily = { steps: kg * 10, sleepMinutes: 400, activeKcal: kg };
+      await writeWellness(id, { kind: "daily", date, daily });
+      await writeWellness(id, { kind: "connect" });
+      const { perServing, ...recipe } = await addRecipe(id, {
+        name,
+        servings: 2,
+        ingredients: [meal],
+      });
+      const [measurement] =
+        await sql`INSERT INTO body_measurements(user_id,date,source,waist_cm) VALUES(${id},${date},${name},${kg}) RETURNING id`;
       await writeTracking(id, { kind: "favorite", meal });
       await writeTracking(id, { kind: "water", date, waterMl: kg * 10 });
       const [favorite] =
         await sql`SELECT id FROM tracking_favorites WHERE user_id=${id}`;
       return {
         profile,
+        settings,
+        activity: [{ date, ...daily }],
+        recipes: [recipe],
+        measurements: [
+          {
+            id: measurement.id,
+            date,
+            source: name,
+            waistCm: kg,
+            bodyFatPct: null,
+            muscleKg: null,
+            visceralFat: null,
+          },
+        ],
         favorites: [{ ...meal, id: favorite.id }],
         water: [{ date, waterMl: kg * 10 }],
         meals: [
