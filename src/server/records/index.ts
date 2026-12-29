@@ -5,13 +5,13 @@ import type { Meal } from "../../domain/diary";
 import { db } from "./db";
 import { meals, weights } from "./schema";
 
-const owner = z
+export const owner = z
   .string()
   .regex(/\S/)
   .refine((s) => s.isWellFormed() && !s.includes("\0"));
 const civilDate = z.iso.date().refine((s) => !s.startsWith("0000"));
 const amount = z.number().nonnegative();
-const mealInput = z.strictObject({
+export const mealInput = z.strictObject({
   name: z
     .string()
     .trim()
