@@ -1,4 +1,6 @@
 "use client";
+import { Scan } from "./scan";
+import type { Estimate } from "@/domain/estimate";
 import { request } from "./account";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -110,6 +112,9 @@ export default function Diary({
       setBusy(false);
     }
   }
+  const [mode, setMode] = useState<"scan" | "manual">("manual");
+  const [draft, setDraft] = useState<Estimate>();
+  const [version, reset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
   const { totals, balance, progress, entries } = summary(meals, day, 2100);
   const monday = shift(day, -((new Date(day + "T12:00Z").getUTCDay() + 6) % 7));
@@ -290,89 +295,130 @@ export default function Diary({
           {demo && <p>Datos de ejemplo. Los cambios se pierden al recargar.</p>}
         </section>
       </div>
-      <dialog ref={modal} aria-label="Registrar comida">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = e.currentTarget,
-              data = new FormData(form);
-            const name = String(data.get("name")).trim();
-            if (!name) return;
-            const input = {
-              name,
+      <dialog
+        onClose={() => {
+          setDraft(undefined);
+          setMode("manual");
+          reset((v) => v + 1);
+        }}
+        ref={modal}
+        aria-label="Registrar comida"
+      >
+        <div className="title">
+          <h2>Registrar comida</h2>
+          <button
+            type="button"
+            aria-label="Cerrar"
+            onClick={() => modal.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="modes">
+          <button
+            aria-pressed={mode === "manual"}
+            onClick={() => setMode("manual")}
+          >
+            Manual
+          </button>
+          <button
+            aria-pressed={mode === "scan"}
+            onClick={() => setMode("scan")}
+          >
+            Foto con IA
+          </button>
+        </div>
+        {mode === "scan" ? (
+          <Scan
+            demo={demo}
+            accept={(value) => {
+              setDraft(value);
+              setMode("manual");
+            }}
+          />
+        ) : (
+          <form
+            key={version}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget,
+                data = new FormData(form);
+              const name = String(data.get("name")).trim();
+              if (!name) return;
+              const input = {
+                name,
 
-              date: day,
-              time: String(data.get("time")),
-              kcal: Number(data.get("kcal")),
-              protein: Number(data.get("protein")),
-              fat: Number(data.get("fat")),
-              carbs: Number(data.get("carbs")),
-            };
-            void save(async () => {
-              const row = demo
-                ? { ...input, id: crypto.randomUUID() }
-                : await request<Meal>("/api/meals", input);
-              update([...meals, row]);
-              form.reset();
-              modal.current?.close();
-            });
-          }}
-        >
-          <div className="title">
-            <h2>Registrar comida</h2>
-            <button
-              type="button"
-              aria-label="Cerrar"
-              onClick={() => modal.current?.close()}
-            >
-              <X />
-            </button>
-          </div>
-          <label>
-            Comida
-            <input
-              name="name"
-              maxLength={90}
-              required
-              pattern=".*\S.*"
-              placeholder="Ej. Avena con fruta"
-            />
-          </label>
-          <label>
-            Hora
-            <input name="time" type="time" defaultValue="12:00" required />
-          </label>
-          <label>
-            Energía (kcal)
-            <input
-              name="kcal"
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max="20000"
-              required
-            />
-          </label>
-          {macros.map(([key, title]) => (
-            <label key={key}>
-              {title} (g)
+                date: day,
+                time: String(data.get("time")),
+                kcal: Number(data.get("kcal")),
+                protein: Number(data.get("protein")),
+                fat: Number(data.get("fat")),
+                carbs: Number(data.get("carbs")),
+              };
+              void save(async () => {
+                const row = demo
+                  ? { ...input, id: crypto.randomUUID() }
+                  : await request<Meal>("/api/meals", input);
+                update([...meals, row]);
+                form.reset();
+                modal.current?.close();
+              });
+            }}
+          >
+            {draft && (
+              <p>
+                Valores estimados. Corrige la porción y los nutrientes antes de
+                guardar.
+              </p>
+            )}
+            <label>
+              Comida
               <input
+                name="name"
+                defaultValue={draft?.name}
+                maxLength={200}
+                required
+                pattern=".*\S.*"
+                placeholder="Ej. Avena con fruta"
+              />
+            </label>
+            <label>
+              Hora
+              <input name="time" type="time" defaultValue="12:00" required />
+            </label>
+            <label>
+              Energía (kcal)
+              <input
+                name="kcal"
+                defaultValue={draft?.kcal}
                 type="number"
-                inputMode="decimal"
+                inputMode="numeric"
                 min="0"
-                step="0.1"
-                max="5000"
-                name={key}
-                defaultValue="0"
+                max="20000"
                 required
               />
             </label>
-          ))}
-          {error && <p role="alert">{error}</p>}
-          <button disabled={busy} className="primary">
-            Agregar al diario
-          </button>
-        </form>
+            {macros.map(([key, title]) => (
+              <label key={key}>
+                {title} (g)
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.1"
+                  max="5000"
+                  name={key}
+                  defaultValue={draft?.[key] ?? 0}
+                  required
+                />
+              </label>
+            ))}
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy} className="primary">
+              Agregar al diario
+            </button>
+          </form>
+        )}
       </dialog>
     </main>
   );

@@ -291,3 +291,75 @@ input {
     font-size: 11px;
   }
 }
+.modes,
+.pick {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.modes button,
+.pick label,
+.scan fieldset button {
+  background: #30352f;
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+.scan img {
+  width: 100%;
+  max-height: 210px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #111;
+}
+.pick label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  min-height: 84px;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.pick label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.scan fieldset {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+}
+.scan legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.scan fieldset button {
+  margin: 3px;
+  font-size: 14px;
+}
+.modes button[aria-pressed="true"],
+.scan button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #17200a;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+[role="alert"] {
+  color: #ffae98;
+}
+dialog {
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
