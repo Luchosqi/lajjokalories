@@ -9,6 +9,7 @@
 - Cámara, galería, vista previa, consentimiento y ajustes locales por respuesta integrados en la interfaz. El flujo de demostración se verificó en Orca. La carga real requiere la ruta de visión con cuotas.
 - Manifiesto e iconos de instalación generados. Compilación de producción y 20 pruebas con PostgreSQL 16 correctas.
 - Siguiente ronda de Orca: cuotas y consumo, importación de peso, perfil y hábitos, operación en Docker.
+- Calculadora local de mantenimiento y sueño por edad. La ingesta de definición al 90 % es un escenario opcional y no una prescripción. Lectura manual de actividad separada. Falta integrar perfil persistente y datos reales del reloj.
 - Pendientes: historial de peso e importación, administración, pruebas en iPhone, respaldos, revisión defensiva y despliegue.
 
 En desarrollo sin DATABASE_URL se muestra una demostración en memoria. Las metas nutricionales siguen siendo ilustrativas. No cargar datos privados. No se ha publicado ni conectado a servicios de pago.

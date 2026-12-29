@@ -1,4 +1,5 @@
 "use client";
+import { Energy } from "./energy";
 import { Scan } from "./scan";
 import type { Estimate } from "@/domain/estimate";
 import { request } from "./account";
@@ -116,7 +117,9 @@ export default function Diary({
   const [draft, setDraft] = useState<Estimate>();
   const [version, reset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
-  const { totals, balance, progress, entries } = summary(meals, day, 2100);
+  const [customGoal, applyGoal] = useState<number>();
+  const goalKcal = customGoal ?? 2100;
+  const { totals, balance, progress, entries } = summary(meals, day, goalKcal);
   const monday = shift(day, -((new Date(day + "T12:00Z").getUTCDay() + 6) % 7));
   return (
     <main>
@@ -141,6 +144,7 @@ export default function Diary({
           </button>
         )}
       </header>
+      <Energy apply={applyGoal} />
       <div className="title">
         <h1>Mi diario</h1>
         <button onClick={() => select(today)}>Hoy</button>
@@ -219,7 +223,8 @@ export default function Diary({
             </div>
           </div>
           <p>
-            <b>{number(totals.kcal)}</b> de 2.100 kcal consumidas
+            <b>{number(totals.kcal)}</b> de {number(goalKcal)} kcal consumidas
+            {!customGoal && <small> · Meta de ejemplo</small>}
           </p>
           {macros.map(([key, title, goal, color]) => (
             <div className="macro" key={key}>
