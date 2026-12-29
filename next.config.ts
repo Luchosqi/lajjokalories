@@ -4,6 +4,7 @@ const config: NextConfig = {
   basePath,
   skipTrailingSlashRedirect: true,
   output: "standalone",
+  experimental: { cpus: 1 },
   poweredByHeader: false,
   async headers() {
     return [
