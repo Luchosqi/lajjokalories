@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { request } from "./account";
-type Point = { date: string; kg: number };
+import { weightTrend, type WeighIn as Point } from "@/domain/weight-trend";
+const kg = (v: number) =>
+  v.toLocaleString("es-CL", { maximumFractionDigits: 2 }) + " kg";
 export function Weights({
   today,
   demo,
@@ -24,12 +26,15 @@ export function Weights({
         .finally(() => setBusy(false));
   }, [demo]);
   const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date));
-  const last = sorted.at(-1);
-  const recent = sorted.slice(-30);
+  const { daily, current, previous, change } = weightTrend(rows, today);
+  const last = daily.at(-1);
+  const recent = daily.slice(-30);
   const min = Math.min(...recent.map((x) => x.kg)),
     max = Math.max(...recent.map((x) => x.kg));
-  const coords = recent.map((r, i) => [
-    10 + (280 * i) / Math.max(recent.length - 1, 1),
+  const coords = recent.map((r) => [
+    10 +
+      (280 * (recent[0].daysAgo - r.daysAgo)) /
+        Math.max(recent[0].daysAgo - recent[recent.length - 1].daysAgo, 1),
     85 - (70 * (r.kg - min)) / Math.max(1, max - min),
   ]);
   async function execute(job: () => Promise<void>) {
@@ -48,15 +53,20 @@ export function Weights({
   return (
     <div className="grid">
       <section className="panel">
-        <h2>{last ? last.kg + " kg" : "Mi peso"}</h2>
-        {last && <small>Última fecha · {last.date}</small>}
+        <h2>{last ? kg(last.kg) : "Mi peso"}</h2>
+        {last && (
+          <small>
+            {last.count > 1 ? "Promedio del día" : "Último registro"} ·{" "}
+            {last.date}
+          </small>
+        )}
         {target && <p>Objetivo · {target} kg</p>}
         {recent.length > 1 && (
           <>
             <svg
               viewBox="0 0 300 100"
               role="img"
-              aria-label="Evolución del peso por medición"
+              aria-label="Evolución del promedio diario de peso"
             >
               <polyline
                 fill="none"
@@ -69,9 +79,32 @@ export function Weights({
               ))}
             </svg>
             <p>
-              {recent.length} mediciones · {min} a {max} kg
+              {recent[0].date} a {last?.date} · {kg(min)} a {kg(max)}
             </p>
           </>
+        )}
+        {last && (
+          <section className="weekly">
+            <h3>Últimos 7 días</h3>
+            <div className="title">
+              <b>
+                {current.average === null ? "Sin pesajes" : kg(current.average)}
+              </b>
+              <small>{current.days} de 7 días</small>
+            </div>
+            {change !== null && previous.average !== null ? (
+              <p>
+                Semana anterior · {kg(previous.average)} ({previous.days} de 7
+                días). Cambio de {change > 0 ? "+" : ""}
+                {kg(change)}.
+              </p>
+            ) : (
+              <p>Para comparar, registra tu peso en ambas semanas.</p>
+            )}
+            <small>
+              Promediamos los pesajes de cada día y omitimos los días sin datos.
+            </small>
+          </section>
         )}
         <form
           onSubmit={(e) => {
@@ -205,7 +238,7 @@ export function Weights({
           .map((r, i) => (
             <article key={i}>
               <span>{r.date}</span>
-              <b>{r.kg} kg</b>
+              <b>{kg(r.kg)}</b>
             </article>
           ))}
         {limit < rows.length && (
