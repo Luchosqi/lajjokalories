@@ -20,7 +20,7 @@ function post(
   type = "application/json",
   path = "admin/invitations",
 ) {
-  return new Request(origin + "/api/" + path, {
+  return new Request(origin + "/lajjokalories/api/" + path, {
     method: "POST",
     headers: {
       cookie,
@@ -69,7 +69,7 @@ test(
       await sql.end();
     });
     const download = (cookie: string, query = "") =>
-      new Request(origin + "/api/export" + query, { headers: { cookie } });
+      new Request(origin + "/lajjokalories/api/export" + query, { headers: { cookie } });
     async function signup(email: string, invitation: string) {
       const response = await handleAuth(
         post(

@@ -1,4 +1,5 @@
 "use client";
+import { appPath } from "@/paths";
 import { Camera, ImagePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { adjust, type Estimate, type Choice } from "@/domain/estimate";
@@ -100,7 +101,7 @@ export function Scan({
     setBusy(true);
     controller.current = new AbortController();
     try {
-      const response = await fetch("/api/vision", {
+      const response = await fetch(appPath("/api/vision"), {
         method: "POST",
         headers: { "Content-Type": "image/jpeg", "X-Photo-Consent": "yes" },
         body: file,

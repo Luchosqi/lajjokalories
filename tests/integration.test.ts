@@ -29,7 +29,7 @@ test(
       body?: object,
       method = body ? "POST" : "GET",
     ) {
-      return new Request(origin + "/api/" + path, {
+      return new Request(origin + "/lajjokalories/api/" + path, {
         method,
         headers: { origin, cookie, "content-type": "application/json" },
         body: body ? JSON.stringify(body) : undefined,

@@ -47,7 +47,7 @@ test(
       headers: Record<string, string> = {},
     ) =>
       handleAuth(
-        new Request(origin + "/api/auth/" + path, {
+        new Request(origin + "/lajjokalories/api/auth/" + path, {
           method: "POST",
           headers: { origin, "content-type": "application/json", ...headers },
           body: JSON.stringify(body),
@@ -85,10 +85,16 @@ test(
     const cookieHeader = responses
       .find((r) => r.ok)!
       .headers.get("set-cookie")!;
-    for (const attr of [/HttpOnly/i, /Secure/i, /SameSite=Lax/i])
+    for (const attr of [
+      /Path=\/lajjokalories(;|$)/i,
+      /lajjokalories\./,
+      /HttpOnly/i,
+      /Secure/i,
+      /SameSite=Lax/i,
+    ])
       assert.match(cookieHeader, attr);
     const cookie = cookieHeader.split(";")[0];
-    const req = new Request(origin + "/api/auth/get-session", {
+    const req = new Request(origin + "/lajjokalories/api/auth/get-session", {
       headers: { cookie },
     });
     const [{ id }] = await db`SELECT id FROM "user"`;

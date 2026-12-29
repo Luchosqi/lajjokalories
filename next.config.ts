@@ -1,5 +1,8 @@
+import { basePath } from "./src/paths";
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  basePath,
+  skipTrailingSlashRedirect: true,
   output: "standalone",
   poweredByHeader: false,
   async headers() {

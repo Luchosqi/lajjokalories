@@ -1,3 +1,4 @@
+import { basePath } from "../../paths";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { betterAuth } from "better-auth";
@@ -44,6 +45,7 @@ function initialize() {
   function authFor(connection: PostgresJsDatabase, invitedEmail?: string) {
     return betterAuth({
       baseURL: url.origin,
+      basePath: basePath + "/api/auth",
       secret,
       trustedOrigins: [url.origin],
       database: drizzleAdapter(connection, { provider: "pg", schema }),
@@ -62,12 +64,13 @@ function initialize() {
         },
       },
       advanced: {
+        cookiePrefix: "lajjokalories",
         useSecureCookies: secure,
         defaultCookieAttributes: {
           httpOnly: true,
           sameSite: "lax",
           secure,
-          path: "/",
+          path: basePath,
         },
         ipAddress: { ipAddressHeaders: ["x-real-ip"] },
       },
@@ -96,7 +99,14 @@ RETURNING hits`;
   }
 
   async function handle(request: Request) {
-    const path = new URL(request.url).pathname;
+    // Next may strip basePath before dispatching to the route handler.
+    const publicUrl = new URL(request.url);
+    if (publicUrl.pathname.startsWith("/api/auth/")) {
+      publicUrl.pathname = basePath + publicUrl.pathname;
+      request = new Request(publicUrl, request);
+    }
+    if (!publicUrl.pathname.startsWith(basePath + "/")) return failure(404);
+    const path = publicUrl.pathname.slice(basePath.length);
     const read = request.method === "GET" && path === "/api/auth/get-session";
     if (
       !read &&

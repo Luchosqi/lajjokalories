@@ -1,4 +1,5 @@
 "use client";
+import { appPath } from "@/paths";
 import { useState } from "react";
 import { Flame } from "lucide-react";
 export async function request<T>(
@@ -6,7 +7,7 @@ export async function request<T>(
   body?: unknown,
   method = body ? "POST" : "GET",
 ): Promise<T> {
-  const response = await fetch(url, {
+  const response = await fetch(appPath(url), {
     method,
     cache: "no-store",
     headers: body ? { "Content-Type": "application/json" } : {},

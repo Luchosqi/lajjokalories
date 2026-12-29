@@ -95,7 +95,7 @@ test(
       type = "application/json",
       source = origin,
     ) {
-      return new Request(origin + "/api/" + path, {
+      return new Request(origin + "/lajjokalories/api/" + path, {
         method: body === undefined ? "GET" : "POST",
         headers: { cookie, origin: source, "content-type": type },
         body,
