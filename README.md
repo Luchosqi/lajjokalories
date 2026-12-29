@@ -2,6 +2,10 @@
 
 Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000/lajjokalories/. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
 
+## Desarrollo con poca memoria
+
+En Linux con systemd de usuario y cgroups v2, usar `npm run build:light` para limitar la compilación a 1500 MiB y 120 % de un núcleo, sin swap para ese proceso. Next genera páginas con un solo trabajador. Las pruebas se ejecutan de un archivo a la vez. En el equipo local, ejecutar cada tarea por separado y evitar varios agentes o instalaciones simultáneas. Para regenerar el grafo con un solo proceso, usar `GRAPHIFY_MAX_WORKERS=1 npm run graph`.
+
 ## Diseño del sistema
 
 Monolito modular. El navegador presenta y confirma borradores. Los adaptadores HTTP validan el cuerpo y obtienen el titular desde la sesión. Los casos de uso coordinan los puertos de persistencia e inferencia. El dominio solo contiene valores y reglas puras. Las dependencias apuntan hacia el dominio. La composición concreta vive en el servidor.
