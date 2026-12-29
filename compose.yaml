@@ -65,6 +65,8 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      VISION_BUDGET_USD: ${VISION_BUDGET_USD:-0}
+      ADMIN_USER_ID: ${ADMIN_USER_ID:-}
     networks: [private, web]
     depends_on:
       migrate:
