@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:light": "systemd-run --user --scope --quiet -p MemoryMax=1500M -p MemorySwapMax=0 -p CPUQuota=120% env NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=768 RAYON_NUM_THREADS=1 nice -n 15 next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
