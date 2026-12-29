@@ -1,0 +1,33 @@
+{
+  "name": "lajjokalories",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "graph": "graphify update ."
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "better-auth": "1.7.32",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "postgres": "4.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.17",
+    "typescript": "5.9.3"
+  }
+}
