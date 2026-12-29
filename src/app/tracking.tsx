@@ -3,14 +3,21 @@ import { useState, useEffect } from "react";
 import { request } from "./account";
 import type { Meal } from "@/domain/diary";
 export type Favorite = Omit<Meal, "date" | "time">;
-type Profile = Omit<Favorite, "id"> & { heightCm: number; targetKg: number };
+export type Profile = Omit<Favorite, "id"> & {
+  heightCm: number;
+  targetKg: number | null;
+};
 type Tracking = {
   profile: Profile | null;
   waterMl: number;
   favorites: Favorite[];
 };
 type Command =
-  | { kind: "profile"; profile: Profile }
+  | {
+      kind: "profile";
+      profile: Profile;
+      settings?: import("@/domain/energy").Inputs;
+    }
   | { kind: "favorite"; meal: Omit<Favorite, "id"> }
   | { kind: "remove"; id: string }
   | { kind: "water"; date: string; waterMl: number };
@@ -78,88 +85,6 @@ export function useTracking(day: string, demo: boolean) {
     pending,
     failed,
   };
-}
-const fields = [
-  ["heightCm", "Estatura (cm)"],
-  ["targetKg", "Peso objetivo (kg)"],
-  ["kcal", "Energía (kcal)"],
-  ["protein", "Proteínas (g)"],
-  ["carbs", "Carbohidratos (g)"],
-  ["fat", "Grasas (g)"],
-] as const;
-export function ProfileForm({
-  profile,
-  kcal,
-  submit,
-  busy,
-}: {
-  profile: Profile | null;
-  kcal?: number;
-  submit: (p: Profile) => void;
-  busy: boolean;
-}) {
-  return (
-    <section className="panel">
-      <h2>Mis objetivos</h2>
-      <p>
-        Ingresa las metas que quieres seguir. La calculadora de mantenimiento
-        puede completar la energía diaria.
-      </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          submit({
-            name: String(data.get("name")).trim(),
-            heightCm: Number(data.get("heightCm")),
-            targetKg: Number(data.get("targetKg")),
-            kcal: Number(data.get("kcal")),
-            protein: Number(data.get("protein")),
-            carbs: Number(data.get("carbs")),
-            fat: Number(data.get("fat")),
-          });
-        }}
-      >
-        <label>
-          Nombre
-          <input
-            name="name"
-            autoComplete="given-name"
-            defaultValue={profile?.name}
-            required
-            maxLength={100}
-          />
-        </label>
-        <div className="pair">
-          {fields.map(([key, title]) => (
-            <label key={key}>
-              {title}
-              <input
-                key={key === "kcal" ? kcal : key}
-                name={key}
-                required
-                min={
-                  key === "kcal" || key === "heightCm" || key === "targetKg"
-                    ? 1
-                    : 0
-                }
-                max={key === "kcal" ? 20000 : 5000}
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                defaultValue={
-                  key === "kcal" ? (kcal ?? profile?.kcal) : profile?.[key]
-                }
-              />
-            </label>
-          ))}
-        </div>
-        <button className="primary" disabled={busy}>
-          Guardar objetivos
-        </button>
-      </form>
-    </section>
-  );
 }
 type Usage = {
   spentUsd: number;

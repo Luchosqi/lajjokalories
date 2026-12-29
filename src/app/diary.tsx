@@ -1,5 +1,5 @@
 "use client";
-import { useTracking, ProfileForm, UsagePanel } from "./tracking";
+import { useTracking, UsagePanel } from "./tracking";
 import { Weights } from "./weights";
 import {
   Star,
@@ -8,7 +8,8 @@ import {
   ChartSpline,
   NotebookText,
 } from "lucide-react";
-import { Energy } from "./energy";
+import { useWellness, DailyPanel, Connection } from "./wellness";
+import { Guide } from "./energy";
 import { Scan } from "./scan";
 import type { Estimate } from "@/domain/estimate";
 import { request } from "./account";
@@ -132,8 +133,8 @@ export default function Diary({
   const [draft, setDraft] = useState<Estimate>();
   const [version, reset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
-  const [customGoal, applyGoal] = useState<number>();
-  const goalKcal = customGoal ?? profile?.kcal ?? 2100;
+  const wellness = useWellness(day, demo);
+  const goalKcal = profile?.kcal ?? 2100;
   const { totals, balance, progress, entries } = summary(meals, day, goalKcal);
   const monday = shift(day, -((new Date(day + "T12:00Z").getUTCDay() + 6) % 7));
   return (
@@ -188,25 +189,35 @@ export default function Diary({
         </p>
       )}
       <div hidden={tab !== "Progreso"}>
-        <Weights today={today} demo={demo} target={profile?.targetKg} />
+        <Weights
+          today={today}
+          demo={demo}
+          target={profile?.targetKg ?? undefined}
+        />
       </div>
       {tab === "Perfil" && (
         <>
-          <Energy apply={applyGoal} />
           <div className="grid">
-            <ProfileForm
+            <Guide
               profile={profile}
-              kcal={customGoal}
-              busy={busy || tracking.failed}
-              submit={(p) =>
+              settings={wellness.settings}
+              busy={
+                busy || tracking.failed || wellness.pending || wellness.error
+              }
+              submit={(p, settings) =>
                 save(async () => {
-                  await commit({ kind: "profile", profile: p });
-                  applyGoal(undefined);
+                  await commit({ kind: "profile", profile: p, settings });
+                  wellness.remember(settings);
                   switchTab("Diario");
                 })
               }
             />
-            {!demo && <UsagePanel admin={admin} />}
+            {!demo && (
+              <div className="stack">
+                <UsagePanel admin={admin} />
+                <Connection state={wellness} />
+              </div>
+            )}
           </div>
         </>
       )}
@@ -291,21 +302,30 @@ export default function Diary({
             </div>
             <p>
               <b>{number(totals.kcal)}</b> de {number(goalKcal)} kcal consumidas
-              {!profile && !customGoal && <small> · Meta de ejemplo</small>}
+              {!profile && <small> · Meta de ejemplo</small>}
             </p>
-            {macros.map(([key, title, goal, color]) => (
-              <div className="macro" key={key}>
-                <span>{title}</span>
-                <span>
-                  <b>{number(totals[key])}</b> / {profile?.[key] ?? goal} g
-                </span>
-                <progress
-                  style={{ accentColor: color }}
-                  max={profile?.[key] || goal}
-                  value={totals[key]}
-                />
-              </div>
-            ))}
+            {!profile && (
+              <button className="setup" onClick={() => switchTab("Perfil")}>
+                Calcular mi plan
+              </button>
+            )}
+            <details className="macros">
+              <summary>Ver proteínas, carbohidratos y grasas</summary>
+              {macros.map(([key, title, goal, color]) => (
+                <div className="macro" key={key}>
+                  <span>{title}</span>
+                  <span>
+                    <b>{number(totals[key])}</b> / {profile?.[key] ?? goal} g
+                  </span>
+                  <progress
+                    style={{ accentColor: color }}
+                    max={profile?.[key] || goal}
+                    value={totals[key]}
+                  />
+                </div>
+              ))}
+            </details>
+            <DailyPanel state={wellness} goal={profile?.kcal} key={day} />
             <div className="water">
               <Droplets size={19} />
               <b>{waterMl} ml</b>
