@@ -11,8 +11,12 @@ export BETTER_AUTH_URL=https://example.invalid OPENROUTER_API_KEY=
 unset COMPOSE_FILE COMPOSE_ENV_FILES
 cp -r compose.yaml scripts migrations "$tmp/"
 docker build -t "$project-app:local" .
-docker run --rm --network none -v "$PWD/deploy/lajjokalories.caddy:/tmp/Caddyfile:ro" caddy:2 caddy validate --config /tmp/Caddyfile
-sed -e '1c example.invalid {\n  tls internal' -e "s/lajjokalories-app/$project-app/" deploy/lajjokalories.caddy > "$tmp/Caddyfile"
+{
+  printf 'example.invalid {\n tls internal\n'
+  sed "s/lajjokalories-app/$project-app/" deploy/lajjokalories.caddy
+  printf 'handle {\n respond "sitio principal" 200\n}\n}\n'
+} > "$tmp/Caddyfile"
+docker run --rm --network none -v "$tmp/Caddyfile:/tmp/Caddyfile:ro" caddy:2 caddy validate --config /tmp/Caddyfile
 cd "$tmp"
 docker network create --internal "$PROXY_NETWORK" >/dev/null
 cleanup() {
@@ -35,7 +39,17 @@ done
 docker run --rm --network "$PROXY_NETWORK" -v "$tmp/root.crt:/tmp/root.crt:ro" \
   -e NODE_EXTRA_CA_CERTS=/tmp/root.crt "$project-app:local" node -e '
   (async () => {
-    const url = "https://example.invalid/api/auth/";
+    const base = "https://example.invalid/lajjokalories/";
+    const url = base+"api/auth/";
+    for (const path of ["/","/api/auth/get-session","/lajjokalories-otro"]) {
+      if(await (await fetch("https://example.invalid"+path)).text()!=="sitio principal")throw Error("Ruta ajena");
+    }
+    const page = await fetch(base);
+    const html = await page.text();
+    if (!page.ok || page.url !== base || !html.includes("/lajjokalories/_next/") || !html.includes("/lajjokalories/manifest.webmanifest")) throw Error("Página o recursos incorrectos "+page.status);
+    const manifest=await (await fetch(base+"manifest.webmanifest")).json()
+    if(manifest.scope!=="/lajjokalories/"||manifest.start_url!==manifest.scope)throw Error("Ámbito de instalación incorrecto");
+    for(const icon of manifest.icons)if(!icon.src.startsWith(manifest.scope)||!(await fetch(new URL(icon.src,base))).ok)throw Error("Icono incorrecto");
     for (const ip of ["192.0.2.1","192.0.2.2"]) {
       const r = await fetch(url + "get-session", {headers: {"X-Real-IP": ip}});
       if (!r.ok) throw Error("GET " + r.status);
@@ -51,8 +65,27 @@ db() { docker compose exec -T db psql -X -U postgres -d lk -v ON_ERROR_STOP=1 -A
 [[ $(db 'SELECT count(*) FROM identity_limit WHERE hits=2') == 1 ]]
 docker compose exec -T app node -e '
   if (!process.getuid() || process.env.POSTGRES_PASSWORD) process.exit(1);
-  fetch("http://127.0.0.1:3000/app-192.png").then(r=>process.exit(r.ok?0:1))'
-docker compose exec -T app node invite.cjs sample@example.invalid | grep -Eq '^[a-zA-Z0-9_-]{43}$'
+  fetch("http://127.0.0.1:3000/lajjokalories/app-192.png").then(r=>process.exit(r.ok?0:1))'
+docker compose exec -T app node invite.cjs sample@example.invalid | docker run --rm -i --network "$PROXY_NETWORK" -v "$tmp/root.crt:/tmp/root.crt:ro" -e NODE_EXTRA_CA_CERTS=/tmp/root.crt "$project-app:local" node -e '
+  (async()=>{
+    const base="https://example.invalid/lajjokalories/api/";
+    const email="sample@example.invalid",password=crypto.randomUUID();
+    const invitation=require("fs").readFileSync(0,"utf8").trim();
+    async function post(path,data,cookie=""){
+      const response=await fetch(base+"auth/"+path,{method:"POST",headers:{Origin:"https://example.invalid","Content-Type":"application/json",cookie},body:JSON.stringify(data)});
+      if(!response.ok)throw Error(path+" "+response.status);
+      return response.headers.get("set-cookie")||"";
+    }
+    const header=await post("sign-up/email",{email,password,name:"Prueba",invitation});
+    if(!header.includes("Path=/lajjokalories")||!header.includes("HttpOnly"))throw Error("Cookie");
+    const cookie=header.split(";")[0];
+    const diary=()=>fetch(base+"meals?date=2026-01-01",{headers:{cookie}});
+    if(!(await diary()).ok)throw Error("Sesión");
+    await post("sign-out",{},cookie);
+    if((await diary()).status!==401)throw Error("Revocación");
+    await post("sign-in/email",{email,password});
+    console.log("Alta, sesión privada, revocación y acceso bajo la subruta OK");
+  })()'
 [[ $(db "SELECT count(*) FROM identity_invitation") == 1 ]]
 [[ $(db "SELECT has_schema_privilege('lk_app','public','CREATE') OR has_schema_privilege('lk_app','ops','USAGE') OR (SELECT rolsuper FROM pg_roles WHERE rolname='lk_app')") == f ]]
 echo 'CREATE TABLE smoke(id int);' > migrations/999-smoke.sql

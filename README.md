@@ -1,6 +1,6 @@
 # LajjoKalories
 
-Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
+Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000/lajjokalories/. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
 
 ## Diseño del sistema
 
@@ -15,4 +15,4 @@ Monolito modular. El navegador presenta y confirma borradores. Los adaptadores H
 
 Ramas cortas por módulo y commits convencionales. Integración local en main tras pruebas. Caddy existente termina HTTPS, solo la aplicación comparte la red web. PostgreSQL permanece en red interna. Antes de publicar se requieren pruebas de aislamiento, migración y restauración, rotación de secretos expuestos, límites de consumo y revisión de seguridad. Nunca incluir datos de salud ni credenciales en logs, fixtures, grafos o Git.
 
-Ver [estado](docs/estado.md).
+La ruta pública es https://lajjolab.com/lajjokalories/. Anteponer /lajjokalories a los ejemplos de API relativos de la documentación. Ver [operación](docs/operations.md) y [estado](docs/estado.md).

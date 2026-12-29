@@ -1,14 +1,14 @@
-lajjokalories.200-35-159-145.sslip.io {
+redir /lajjokalories /lajjokalories/ 308
+handle /lajjokalories/* {
 	encode zstd gzip
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Frame-Options DENY
 		-Server
 	}
 	request_body {
 		max_size 11MiB
 	}
-	request_body /api/auth/* {
+	request_body /lajjokalories/api/auth/* {
 		max_size 32KiB
 	}
 	reverse_proxy lajjokalories-app:3000 {

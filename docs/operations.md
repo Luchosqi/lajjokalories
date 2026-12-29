@@ -12,7 +12,7 @@ Crear una sola vez `.env` con `install -m 600 .env.example .env` y editar en pri
 
 Configurar VISION_BUDGET_USD como tope acumulado y ADMIN_USER_ID como titular autorizado según [cuotas](quota.md). El valor inicial 0 deshabilita el análisis hasta decidir el presupuesto y configurar el proveedor. La reserva de USD 0,05 por intento es una estimación. Configurar también el límite del proveedor.
 
-El dominio provisional sslip.io coincide con BETTER_AUTH_URL. Antes de publicar, confirmar disponibilidad y sustituir ambos valores juntos si corresponde. El origen debe ser HTTPS sin ruta. Solo la app se conecta a la red externa web. Tratar a sus demás miembros como confiables, pues pueden acceder directamente a Next y falsificar cabeceras. Si hay servicios sin confianza, acordar una red exclusiva con el proxy y definir PROXY_NETWORK. No publicar puertos. La base PostgreSQL 16 usa el volumen lajjokalories_pgdata. El migrador es un proceso de una sola ejecución, sin reinicio. La app no recibe la clave de postgres.
+El origen BETTER_AUTH_URL es https://lajjolab.com y la aplicación se sirve en https://lajjolab.com/lajjokalories/. El prefijo se compila desde src/paths.ts. Las cookies llevan nombre propio y Path=/lajjokalories. Todas las aplicaciones del dominio comparten origen de navegador. Una ruta distinta no aísla JavaScript de otro sitio del mismo origen. Mantener únicamente servicios de confianza en ese origen. Solo la app se conecta a la red externa web. Tratar a sus demás miembros como confiables, pues pueden acceder directamente a Next y falsificar cabeceras. Si hay servicios sin confianza, acordar una red exclusiva con el proxy y definir PROXY_NETWORK. No publicar puertos. La base PostgreSQL 16 usa el volumen lajjokalories_pgdata. El migrador es un proceso de una sola ejecución, sin reinicio. La app no recibe la clave de postgres.
 
 ## Instalación y actualización
 
@@ -29,18 +29,18 @@ docker compose ps -a
 docker compose logs --tail 30 migrate
 ```
 
-Preparar age antes de estos pasos. El primer respaldo de una base vacía aún carece de tablas. Tras instalar, repetir el respaldo y comprobar su restauración. Esperar db y app saludables y migrate con salida 0. La comprobación de Next usa GET / y la de PostgreSQL pg_isready. Verificar además un inicio de sesión y una lectura autenticada. Si falla, conservar el volumen y revisar el estado antes de reintentar. Para volver a una imagen compatible con el esquema actual, reetiquetar :previous como :local y ejecutar `docker compose up -d --no-deps --no-build app`. Si hay incompatibilidad, recuperar en un volumen nuevo y validar antes de conmutar. No borrar el volumen original.
+Preparar age antes de estos pasos. El primer respaldo de una base vacía aún carece de tablas. Tras instalar, repetir el respaldo y comprobar su restauración. Esperar db y app saludables y migrate con salida 0. La comprobación de Next usa GET /lajjokalories/ y la de PostgreSQL pg_isready. Verificar además un inicio de sesión y una lectura autenticada. Si falla, conservar el volumen y revisar el estado antes de reintentar. Para volver a una imagen compatible con el esquema actual, reetiquetar :previous como :local y ejecutar `docker compose up -d --no-deps --no-build app`. Si hay incompatibilidad, recuperar en un volumen nuevo y validar antes de conmutar. No borrar el volumen original.
 
 Las migraciones son SQL de confianza, revisado y ejecutado como postgres. Añadir archivos como `003-nombre.sql` en orden ASCII creciente, sin cambiar los anteriores, incluidos sus saltos de línea. Usar SQL transaccional sin instrucciones de control de transacción ni comandos psql. Se admite la envoltura simple BEGIN; … COMMIT; de los archivos iniciales. El lote y ops.history comparten transacción y bloqueo asesor. Se rechazan cambios de nombre, orden o SHA-256. No adoptar automáticamente bases preexistentes sin historial. Las tablas de public reciben permisos CRUD y las secuencias uso y lectura para lk_app. Reservar otros esquemas para datos administrativos. Para ejecutar solo el migrador con db saludable usar `docker compose run --rm --no-deps migrate`.
 
 ## Publicación y primera cuenta
 
-Instalar únicamente deploy/lajjokalories.caddy en /opt/proxy/sites/lajjokalories.caddy. Conservar el archivo anterior para revertir. Caddy gestiona HTTPS, reemplaza X-Real-IP con el par TCP, limita autenticación a 32 KiB y el resto a 11 MiB para admitir fotos de 10 MiB más envoltura. Mantener los límites de aplicación y los contadores de docs/identity.md. Si hay otro proxy delante, revisar la cadena de confianza.
+Guardar una copia de /opt/proxy/sites/lajjolab.caddy y añadir el contenido de deploy/lajjokalories.caddy dentro del bloque existente de lajjolab.com antes del manejador general. Usar handle para conservar el prefijo que Next espera. No crear un segundo sitio, ni sustituir los manejadores de otros proyectos. Verificar la raíz y las rutas vecinas antes y después de recargar. Caddy gestiona HTTPS, reemplaza X-Real-IP con el par TCP, limita autenticación a 32 KiB y el resto a 11 MiB con un máximo adicional de 4 MiB en la ruta de visión. Mantener los límites de aplicación y los contadores de docs/identity.md. Si hay otro proxy delante, revisar la cadena de confianza.
 
 ```sh
 docker exec proxy-caddy caddy validate --config /etc/caddy/Caddyfile &&
   docker exec proxy-caddy caddy reload --config /etc/caddy/Caddyfile
-curl -fsS https://lajjokalories.200-35-159-145.sslip.io/ >/dev/null
+curl -fsS https://lajjolab.com/lajjokalories/ >/dev/null
 docker compose exec app node invite.cjs persona@example.org
 ```
 
