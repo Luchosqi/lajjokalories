@@ -708,3 +708,58 @@ main > a {
   margin: 8px 0;
   line-height: 1.5;
 }
+.report {
+  margin-bottom: 18px;
+}
+.report p {
+  text-align: left;
+  margin: 12px 0;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3px;
+  align-items: center;
+  text-align: right;
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+}
+.compare > :first-child {
+  text-align: left;
+}
+.compare[aria-pressed="true"] {
+  background: #303e29;
+  color: var(--accent);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 18px;
+}
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.columns small {
+  font-size: 11px;
+}
+.columns > div > div {
+  width: 65%;
+  border-radius: 5px;
+}
+@media (max-width: 470px) {
+  .compare {
+    font-size: 12px;
+  }
+  .columns small {
+    font-size: 10px;
+  }
+  .columns {
+    gap: 1px;
+  }
+}

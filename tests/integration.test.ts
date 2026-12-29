@@ -1,3 +1,4 @@
+import { GET as report } from "../src/app/api/reports/route";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -68,6 +69,13 @@ test(
     const path = "meals?date=" + date;
     assert.equal((await (await meals.GET(req(path, a))).json()).length, 1);
     assert.deepEqual(await (await meals.GET(req(path, b))).json(), []);
+    const summary = async (cookie: string) =>
+      (await (await report(req("reports?end=" + date, cookie))).json()).days;
+    const days = await summary(a);
+    assert.equal(days.length, 14);
+    assert.equal(days[0].date, "2025-12-19");
+    assert.equal(days[13].kcal, 100);
+    assert.equal((await summary(b))[13].kcal, null);
     const remove = (cookie: string) =>
       meals.DELETE(req("meals?id=" + id, cookie, undefined, "DELETE"));
     assert.equal((await remove(b)).status, 404);
