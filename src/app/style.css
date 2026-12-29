@@ -652,3 +652,17 @@ main > a {
   width: 100%;
   margin: auto;
 }
+.first-plan p {
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.guide .choice small {
+  font-size: 14px;
+}
+.guide .choice b {
+  font-size: 16px;
+}
+.guide summary {
+  margin-top: 8px;
+}

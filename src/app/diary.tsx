@@ -275,68 +275,84 @@ export default function Diary({
         </section>
         <div className="grid">
           <section className="panel">
-            <div className="ring">
-              <svg viewBox="0 0 200 200" aria-hidden="true">
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="90"
-                  stroke="#353934"
-                  strokeWidth="13"
-                />
-                {progress > 0 && (
-                  <circle
-                    cx="100"
-                    cy="100"
-                    r="90"
-                    stroke="currentColor"
-                    strokeWidth="13"
-                    pathLength="100"
-                    strokeDasharray={progress * 100 + " 100"}
-                    strokeLinecap="round"
-                  />
-                )}
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="77"
-                  stroke="#62675d"
-                  strokeWidth="3"
-                  pathLength="120"
-                  strokeDasharray=".35 1.65"
-                />
-              </svg>
-              <div>
-                <Flame size={22} />
-                <strong>{number(Math.abs(balance))}</strong>kcal{" "}
-                {balance < 0 ? "sobre la meta" : "restantes"}
+            {!profile && !demo ? (
+              <div className="first-plan">
+                <h2>Empieza con tu objetivo</h2>
+                <p>
+                  Cuéntanos cómo es tu semana. Calcularemos tu plan sin que
+                  tengas que saber de nutrición.
+                </p>
+                <p>{number(totals.kcal)} kcal registradas este día</p>
               </div>
-            </div>
-            <p>
-              <b>{number(totals.kcal)}</b> de {number(goalKcal)} kcal consumidas
-              {!profile && <small> · Meta de ejemplo</small>}
-            </p>
+            ) : (
+              <>
+                <div className="ring">
+                  <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="90"
+                      stroke="#353934"
+                      strokeWidth="13"
+                    />
+                    {progress > 0 && (
+                      <circle
+                        cx="100"
+                        cy="100"
+                        r="90"
+                        stroke="currentColor"
+                        strokeWidth="13"
+                        pathLength="100"
+                        strokeDasharray={progress * 100 + " 100"}
+                        strokeLinecap="round"
+                      />
+                    )}
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="77"
+                      stroke="#62675d"
+                      strokeWidth="3"
+                      pathLength="120"
+                      strokeDasharray=".35 1.65"
+                    />
+                  </svg>
+                  <div>
+                    <Flame size={22} />
+                    <strong>{number(Math.abs(balance))}</strong>kcal{" "}
+                    {balance < 0 ? "sobre la meta" : "restantes"}
+                  </div>
+                </div>
+                <p>
+                  <b>{number(totals.kcal)}</b> de {number(goalKcal)} kcal
+                  consumidas
+                  {!profile && <small> · Meta de ejemplo</small>}
+                </p>
+              </>
+            )}
             {!profile && (
               <button className="setup" onClick={() => switchTab("Perfil")}>
                 Calcular mi plan
               </button>
             )}
-            <details className="macros">
-              <summary>Ver proteínas, carbohidratos y grasas</summary>
-              {macros.map(([key, title, goal, color]) => (
-                <div className="macro" key={key}>
-                  <span>{title}</span>
-                  <span>
-                    <b>{number(totals[key])}</b> / {profile?.[key] ?? goal} g
-                  </span>
-                  <progress
-                    style={{ accentColor: color }}
-                    max={profile?.[key] || goal}
-                    value={totals[key]}
-                  />
-                </div>
-              ))}
-            </details>
+            {(profile || demo) && (
+              <details className="macros">
+                <summary>Ver proteínas, carbohidratos y grasas</summary>
+                {macros.map(([key, title, goal, color]) => (
+                  <div className="macro" key={key}>
+                    <span>{title}</span>
+                    <span>
+                      <b>{number(totals[key])}</b> / {profile?.[key] ?? goal} g
+                    </span>
+                    <progress
+                      style={{ accentColor: color }}
+                      max={profile?.[key] || goal}
+                      value={totals[key]}
+                    />
+                  </div>
+                ))}
+              </details>
+            )}
             <DailyPanel state={wellness} goal={profile?.kcal} key={day} />
             <div className="water">
               <Droplets size={19} />
@@ -462,7 +478,10 @@ export default function Diary({
             <button
               className="primary"
               disabled={busy}
-              onClick={() => modal.current?.showModal()}
+              onClick={() => {
+                setMode(demo ? "manual" : "scan");
+                modal.current?.showModal();
+              }}
             >
               <Plus /> Registrar comida
             </button>
