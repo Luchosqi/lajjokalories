@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!public/
+!public/**
+!src/
+!src/**
+!deploy/
+!deploy/migrate.mjs
+**/.env*
+**/*.pem
+**/*.key

@@ -1,0 +1,86 @@
+name: lajjokalories
+
+x-common: &common
+  security_opt: [no-new-privileges:true]
+  pids_limit: 150
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  db:
+    <<: *common
+    image: postgres:16-alpine
+    container_name: ${COMPOSE_PROJECT_NAME}-db
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: lk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "lk"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *common
+    image: ${COMPOSE_PROJECT_NAME}-app:local
+    container_name: ${COMPOSE_PROJECT_NAME}-migrate
+    pull_policy: never
+    command: ["node", "migrate.cjs"]
+    mem_limit: 256m
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    volumes:
+      - ./migrations:/migrations:ro
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *common
+    image: ${COMPOSE_PROJECT_NAME}-app:local
+    build: .
+    container_name: ${COMPOSE_PROJECT_NAME}-app
+    restart: unless-stopped
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      - /app/.next/cache:uid=1000,gid=1000,size=64m
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgres://lk_app:${APP_PASSWORD:?}@${COMPOSE_PROJECT_NAME}-db:5432/lk
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    networks: [private, web]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  private:
+    internal: true
+  web:
+    external: true
+    name: ${PROXY_NETWORK:-web}
+volumes:
+  pgdata:
