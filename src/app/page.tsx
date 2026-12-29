@@ -15,5 +15,7 @@ export default async function Page() {
     new Request(process.env.BETTER_AUTH_URL, { headers: await headers() }),
   );
   if (!id) return <Account />;
-  return <Diary today={today} />;
+  return (
+    <Diary today={today} admin={id === process.env.ADMIN_USER_ID?.trim()} />
+  );
 }

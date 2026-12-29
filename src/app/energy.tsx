@@ -132,7 +132,7 @@ export function Energy({ apply }: { apply: (kcal: number) => void }) {
               </button>
             )}
           </div>
-          <small>Solo cambia la meta calórica hasta recargar.</small>
+          <small>Guarda tus objetivos en Perfil para conservar la meta.</small>
         </>
       )}
       <label>

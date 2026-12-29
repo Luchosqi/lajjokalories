@@ -422,3 +422,72 @@ body:has(dialog[open]) {
 .energy .pair label {
   min-width: 0;
 }
+nav,
+.water {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0;
+  background: #242823;
+  padding: 4px;
+  border-radius: 17px;
+}
+nav button {
+  flex: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+nav button[aria-pressed="true"] {
+  background: #363e30;
+  color: var(--accent);
+}
+.water {
+  margin-bottom: 0;
+  color: #99d9ff;
+  padding: 4px 10px;
+}
+.water b {
+  flex: 1;
+}
+.water button {
+  background: #263641;
+  padding: 8px 10px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pair input {
+  min-width: 0;
+}
+.energy {
+  margin-bottom: 14px;
+}
+.panel h2 {
+  margin-top: 0;
+}
+dialog summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--accent);
+}
+.list article {
+  gap: 5px;
+}
+@media (max-width: 480px) {
+  nav button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .list article button {
+    min-width: 36px;
+  }
+  .list article i {
+    width: 36px;
+    height: 36px;
+  }
+  .pair {
+    gap: 6px;
+  }
+}
