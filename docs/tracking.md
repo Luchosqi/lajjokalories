@@ -25,7 +25,7 @@ Aplicar una vez `migrations/005-tracking.sql` después de `001-identity.sql`. La
 {"kind":"remove","id":"1d6ffada-ae63-4208-8e39-d21e705ac8bf"}
 ```
 
-El perfil se reemplaza completo. Los nombres admiten de 1 a 200 unidades UTF-16 tras recortar espacios. Las cantidades deben ser números finitos no negativos. La meta calórica, la estatura y el peso objetivo deben ser positivos. El agua reemplaza el total diario y admite enteros entre 0 y 2147483647 ml. Cada alta de favorito crea un UUID que se obtiene al consultar la lista, ordenada por nombre e ID. La eliminación es idempotente y devuelve la misma respuesta si el UUID no existe o pertenece a otra cuenta.
+El perfil se reemplaza completo. Los nombres admiten de 1 a 200 unidades UTF-16 tras recortar espacios. Las cantidades deben ser números finitos no negativos. La meta calórica y la estatura deben ser positivas. targetKg puede ser null o un número positivo. El comando profile puede incluir settings con el contrato de [actividad](wellness.md). Se guardan en una sola transacción. El agua reemplaza el total diario y admite enteros entre 0 y 2147483647 ml. Cada alta de favorito crea un UUID que se obtiene al consultar la lista, ordenada por nombre e ID. La eliminación es idempotente y devuelve la misma respuesta si el UUID no existe o pertenece a otra cuenta.
 
 Los errores incluyen 400 por datos inválidos, 401 por falta de sesión, 403 por origen incorrecto, 413 por exceso de tamaño y 415 por tipo de contenido incorrecto.
 

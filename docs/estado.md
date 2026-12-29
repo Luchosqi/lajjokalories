@@ -1,14 +1,19 @@
-# Estado del proyecto
+# Estado de LajjoKalories
 
-## Primera entrega en desarrollo
+## Integrado en main
 
-- Integrados en main el diario de demostración, la persistencia de comidas y peso y el adaptador de visión. Ver [registros](records.md) y [visión](vision.md).
-- El módulo de registros pasó pruebas con dos titulares sintéticos en PostgreSQL 17. La visión se probó con respuestas simuladas. Queda verificar la disponibilidad de rutas privadas del proveedor.
-- [Cuentas por invitación](identity.md), sesiones y rutas de comidas y peso integradas. El diario usa la sesión y guarda las comidas en PostgreSQL con configuración completa.
-- Cámara, galería, vista previa, consentimiento y ajustes locales por respuesta integrados en la interfaz. El flujo de demostración se verificó en Orca. La carga real requiere la ruta de visión con cuotas.
-- Manifiesto e iconos de instalación generados. Compilación de producción y 20 pruebas con PostgreSQL 16 correctas.
-- Siguiente ronda de Orca: cuotas y consumo, importación de peso, perfil y hábitos, operación en Docker.
-- Calculadora local de mantenimiento y sueño por edad. La ingesta de definición al 90 % es un escenario opcional y no una prescripción. Lectura manual de actividad separada. Falta integrar perfil persistente y datos reales del reloj.
-- Pendientes: historial de peso e importación, administración, pruebas en iPhone, respaldos, revisión defensiva y despliegue.
+- Ruta fija /lajjokalories/ bajo lajjolab.com, PWA, [cuentas por invitación](identity.md), [administración y exportación](management.md).
+- Perfil en tres pasos. El usuario elige su objetivo, describe su rutina y confirma la propuesta sin ingresar calorías ni macros. Peso objetivo opcional. Las preferencias de cálculo se guardan junto al perfil. El reparto 20/50/30 y el ejemplo de reducción del 10 % son aproximaciones configurables, no una prescripción.
+- [Diario y pesos](records.md), [agua y favoritos](tracking.md), [recetas](recipes.md), [códigos de barras](product.md), [análisis de fotos](vision.md) y [cuotas](quota.md). La IA propone un borrador que se confirma antes de guardar.
+- [Importación de pesajes](imports.md) desde CSV o XML/ZIP de Apple Salud y [seguimiento de actividad y sueño](wellness.md). El reloj no aumenta la meta de ingesta. El atajo necesita configuración en iOS.
+- [Despliegue y recuperación](operations.md) con contenedores y respaldo cifrado. [Modelo de amenazas](../THREAT-MODEL.md) pendiente de revisión del propietario.
 
-En desarrollo sin DATABASE_URL se muestra una demostración en memoria. Se muestran metas de ejemplo hasta configurar el perfil. No cargar datos privados. No se ha publicado ni conectado a servicios de pago.
+## Evidencia local
+
+- 49 pruebas con PostgreSQL desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
+- Chrome a 414 × 896 con datos ilustrativos. Se completó el plan sin ingresar calorías, macros ni peso objetivo. Se comprobó el cambio de meta en el diario.
+- Caddy en red aislada. Las rutas ajenas permanecen en el sitio principal. Alta, sesión, cierre y acceso por HTTPS, migraciones, rollback y recuperación local comprobados.
+
+## Pendiente en destino
+
+Validar en iPhone físico la instalación, la cámara y el atajo. Confirmar confianza del origen compartido, habilitar proveedor con credenciales privadas nuevas y límite externo, configurar contacto OFF, administrador, destinatario del respaldo y publicación. No se ha intervenido la VPS. Sin DATABASE_URL en desarrollo se usa una demo en memoria. No utilizar datos privados en ella.
