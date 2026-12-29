@@ -1,4 +1,5 @@
 "use client";
+import { Reminders } from "./reminders";
 import { Foods } from "./foods";
 import { appPath } from "@/paths";
 import { Pencil } from "lucide-react";
@@ -219,20 +220,23 @@ export default function Diary({
                 })
               }
             />
-            {!demo && (
-              <div className="stack">
-                <UsagePanel admin={admin} />
-                <a className="panel" href={appPath("/api/export")} download>
-                  Descargar mis datos del diario
-                </a>
-                {admin && (
-                  <a className="panel" href={appPath("/admin")}>
-                    Administrar invitaciones
+            <div className="stack">
+              <Reminders today={today} />
+              {!demo && (
+                <>
+                  <UsagePanel admin={admin} />
+                  <a className="panel" href={appPath("/api/export")} download>
+                    Descargar mis datos del diario
                   </a>
-                )}
-                <Connection state={wellness} />
-              </div>
-            )}
+                  {admin && (
+                    <a className="panel" href={appPath("/admin")}>
+                      Administrar invitaciones
+                    </a>
+                  )}
+                  <Connection state={wellness} />
+                </>
+              )}
+            </div>
           </div>
         </>
       )}
