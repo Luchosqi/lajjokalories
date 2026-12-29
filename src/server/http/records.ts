@@ -30,6 +30,15 @@ export function recordHandlers(session: Session, store = records) {
           return json(await store.listMeals(user, params.get("date") ?? ""));
         case "POST":
           return json(await store.addMeal(user, await input(req)), 201);
+        case "PATCH": {
+          const meal = await store.updateMeal(
+            user,
+            params.get("id") ?? "",
+            await input(req),
+          );
+          if (!meal) throw new HttpError(404);
+          return json(meal);
+        }
         case "DELETE":
           if (!(await store.deleteMeal(user, params.get("id") ?? "")))
             throw new HttpError(404);

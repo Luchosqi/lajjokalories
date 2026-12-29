@@ -56,11 +56,30 @@ export async function addMeal(userId: string, input: unknown): Promise<Meal> {
   return meal;
 }
 
-export async function deleteMeal(userId: string, id: string): Promise<boolean> {
-  const filter = and(
+function mealFilter(userId: string, id: string) {
+  return and(
     eq(mealOwner, owner.parse(userId)),
     eq(meals.id, z.uuid().parse(id)),
   );
+}
+
+export async function updateMeal(
+  userId: string,
+  id: string,
+  input: unknown,
+): Promise<Meal | undefined> {
+  const filter = mealFilter(userId, id);
+  const values = mealInput.parse(input);
+  const [meal] = await db()
+    .update(meals)
+    .set(values)
+    .where(filter)
+    .returning(mealFields);
+  return meal;
+}
+
+export async function deleteMeal(userId: string, id: string): Promise<boolean> {
+  const filter = mealFilter(userId, id);
   const removed = await db()
     .delete(meals)
     .where(filter)
