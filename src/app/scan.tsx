@@ -2,7 +2,12 @@
 import { appPath } from "@/paths";
 import { Camera, ImagePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { adjust, type Estimate, type Choice } from "@/domain/estimate";
+import {
+  adjust,
+  scaleEstimate,
+  type Estimate,
+  type Choice,
+} from "@/domain/estimate";
 type Draft = {
   meal: Estimate | null;
   questions: { question: string; options: Choice[] }[];
@@ -63,11 +68,17 @@ async function compress(file: File) {
 }
 export function Scan({
   demo,
+  kind,
   accept,
 }: {
   demo: boolean;
+  kind: "scan" | "text" | "label";
   accept: (estimate: Estimate) => void;
 }) {
+  const [description, describe] = useState("");
+  const [servings, setServings] = useState("1");
+  const text = kind === "text",
+    label = kind === "label";
   const [file, setFile] = useState<Blob>();
   const [photo, preview] = useState("");
   const [draft, setDraft] = useState<Draft>();
@@ -96,15 +107,24 @@ export function Scan({
     }
   }
   async function analyze() {
-    if (!file || busy) return;
+    if (busy || (text ? !description.trim() : !file)) return;
     setError("");
     setBusy(true);
     controller.current = new AbortController();
     try {
       const response = await fetch(appPath("/api/vision"), {
         method: "POST",
-        headers: { "Content-Type": "image/jpeg", "X-Photo-Consent": "yes" },
-        body: file,
+        headers: text
+          ? {
+              "Content-Type": "text/plain;charset=utf-8",
+              "X-Text-Consent": "yes",
+            }
+          : {
+              "Content-Type": "image/jpeg",
+              "X-Photo-Consent": "yes",
+              "X-Photo-Kind": label ? "label" : "meal",
+            },
+        body: text ? description.trim() : file,
         signal: controller.current.signal,
       });
       if (!response.ok) {
@@ -113,13 +133,19 @@ export function Scan({
             ? "Límite de análisis alcanzado. Puedes registrar a mano."
             : response.status === 401
               ? "Tu sesión venció. Vuelve a ingresar."
-              : "No pudimos analizar la foto. Puedes registrar a mano.",
+              : "No pudimos hacer el análisis. Puedes registrar a mano.",
         );
         return;
       }
       const result: Draft = await response.json();
       if (!result.meal) {
-        setError("No identificamos una comida. Prueba otra foto.");
+        setError(
+          label
+            ? "No se distingue la tabla completa. Prueba con más luz."
+            : text
+              ? "Agrega los alimentos y sus cantidades aproximadas."
+              : "No identificamos una comida. Prueba otra foto.",
+        );
         return;
       }
       setDraft(result);
@@ -129,15 +155,16 @@ export function Scan({
       setBusy(false);
     }
   }
-  const meal =
+  const base =
     draft?.meal &&
     adjust(
       draft.meal,
       draft.questions.map((q, i) => q.options[answers[i]]),
     );
+  const meal = base && scaleEstimate(base, Number(servings));
   return (
     <section className="scan">
-      {photo && <img src={photo} alt="Vista previa del plato" />}
+      {photo && <img src={photo} alt="Vista previa" />}
       {draft?.meal ? (
         <>
           <h3>{draft.meal.name}</h3>
@@ -168,6 +195,39 @@ export function Scan({
               </button>
             </fieldset>
           ))}
+          <fieldset>
+            <legend>¿Cuánto comiste de esa cantidad?</legend>
+            {(
+              [
+                ["0.5", "La mitad"],
+                ["1", "Todo"],
+                ["2", "El doble"],
+              ] as const
+            ).map(([value, title]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={servings === value}
+                onClick={() => setServings(value)}
+              >
+                {title}
+              </button>
+            ))}
+            {label && (
+              <label>
+                Porciones de la etiqueta
+                <input
+                  type="number"
+                  step="any"
+                  min=".01"
+                  max="100"
+                  inputMode="decimal"
+                  value={servings}
+                  onChange={(e) => setServings(e.target.value)}
+                />
+              </label>
+            )}
+          </fieldset>
           {meal ? (
             <button
               type="button"
@@ -180,12 +240,64 @@ export function Scan({
             <p role="alert">Ajustes incompatibles. Revisa las respuestas.</p>
           )}
         </>
+      ) : text ? (
+        <>
+          <label>
+            ¿Qué comiste?
+            <textarea
+              rows={4}
+              maxLength={800}
+              value={description}
+              disabled={demo || busy}
+              onChange={(e) => describe(e.target.value)}
+              placeholder="Ej. Media marraqueta con palta y un café con leche"
+            />
+          </label>
+          <p>
+            {demo
+              ? "La demo usa el plato de ejemplo. No se envía texto."
+              : "Escribe o usa el micrófono del teclado. Solo se enviará el texto que confirmes a OpenRouter y su proveedor de IA."}
+          </p>
+          <button
+            className="primary"
+            disabled={busy || (!demo && !description.trim())}
+            onClick={() => (demo ? setDraft(example) : analyze())}
+          >
+            {demo ? "Probar descripción de ejemplo" : "Enviar y estimar"}
+          </button>
+        </>
       ) : demo ? (
-        <button type="button" onClick={() => setDraft(example)}>
-          <Camera /> Probar con plato de ejemplo
+        <button
+          type="button"
+          onClick={() =>
+            setDraft(
+              label
+                ? {
+                    meal: {
+                      name: "Yogur de ejemplo",
+                      portion: "1 envase de 125 g",
+                      kcal: 90,
+                      protein: 6,
+                      fat: 2,
+                      carbs: 12,
+                    },
+                    questions: [],
+                  }
+                : example,
+            )
+          }
+        >
+          <Camera />{" "}
+          {label ? "Probar etiqueta de ejemplo" : "Probar con plato de ejemplo"}
         </button>
       ) : (
         <>
+          {label && (
+            <p>
+              Enfoca la tabla completa, incluida la fila que indica el tamaño de
+              la porción.
+            </p>
+          )}
           <div className="pick">
             {[true, false].map((camera) => (
               <label key={String(camera)}>
@@ -231,7 +343,7 @@ export function Scan({
           )}
         </>
       )}
-      {busy && <p role="status">Procesando imagen…</p>}
+      {busy && <p role="status">Analizando…</p>}
       {error && <p role="alert">{error}</p>}
     </section>
   );

@@ -21,3 +21,21 @@ export function adjust(base: Estimate, choices: (Choice | undefined)[]) {
   }
   return result;
 }
+export function scaleEstimate(meal: Estimate, portions: number) {
+  if (!Number.isFinite(portions) || portions <= 0 || portions > 100)
+    return null;
+  return adjust(
+    {
+      ...meal,
+      portion:
+        portions === 1
+          ? meal.portion
+          : portions.toLocaleString("es-CL") + " × " + meal.portion,
+      kcal: meal.kcal * portions,
+      protein: meal.protein * portions,
+      carbs: meal.carbs * portions,
+      fat: meal.fat * portions,
+    },
+    [],
+  );
+}

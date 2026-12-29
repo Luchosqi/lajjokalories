@@ -666,3 +666,26 @@ main > a {
 .guide summary {
   margin-top: 8px;
 }
+.capture-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.capture-tabs button:nth-child(5) {
+  grid-column: 1/-1;
+}
+.scan textarea {
+  width: 100%;
+  background: #101210;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  resize: vertical;
+  padding: 14px;
+  border-radius: 14px;
+  margin-top: 10px;
+}
+.scan p {
+  line-height: 1.5;
+  text-align: left;
+}

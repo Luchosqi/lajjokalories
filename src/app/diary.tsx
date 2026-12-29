@@ -132,7 +132,10 @@ export default function Diary({
       setBusy(false);
     }
   }
-  const [mode, setMode] = useState<"scan" | "manual" | "foods">("manual");
+  const [mode, setMode] = useState<
+    "scan" | "manual" | "foods" | "label" | "text"
+  >("manual");
+  const [mealTime, setMealTime] = useState("12:00");
   const [editing, edit] = useState<Meal>();
   const [draft, setDraft] = useState<Estimate>();
   const [version, reset] = useState(0);
@@ -479,6 +482,8 @@ export default function Diary({
               className="primary"
               disabled={busy}
               onClick={() => {
+                setMealTime(new Date().toTimeString().slice(0, 5));
+                reset((v) => v + 1);
                 setMode(demo ? "manual" : "scan");
                 modal.current?.showModal();
               }}
@@ -511,7 +516,7 @@ export default function Diary({
             <X />
           </button>
         </div>
-        <div className="modes">
+        <div className="modes capture-tabs">
           <button
             aria-pressed={mode === "manual"}
             onClick={() => setMode("manual")}
@@ -522,7 +527,19 @@ export default function Diary({
             aria-pressed={mode === "scan"}
             onClick={() => setMode("scan")}
           >
-            Foto con IA
+            Foto del plato
+          </button>
+          <button
+            aria-pressed={mode === "text"}
+            onClick={() => setMode("text")}
+          >
+            Texto o dictado
+          </button>
+          <button
+            aria-pressed={mode === "label"}
+            onClick={() => setMode("label")}
+          >
+            Etiqueta
           </button>
           {!demo && (
             <button
@@ -567,8 +584,10 @@ export default function Diary({
               setMode("manual");
             }}
           />
-        ) : mode === "scan" ? (
+        ) : mode !== "manual" ? (
           <Scan
+            key={mode}
+            kind={mode}
             demo={demo}
             accept={(value) => {
               setDraft(value);
@@ -633,7 +652,7 @@ export default function Diary({
               <input
                 name="time"
                 type="time"
-                defaultValue={editing?.time ?? "12:00"}
+                defaultValue={editing?.time ?? mealTime}
                 required
               />
             </label>
