@@ -10,6 +10,10 @@
 - [Importación de pesajes](imports.md) desde CSV o XML/ZIP de Apple Salud y [seguimiento de actividad y sueño](wellness.md). El reloj no aumenta la meta de ingesta. El atajo necesita configuración en iOS.
 - [Despliegue y recuperación](operations.md) con contenedores y respaldo cifrado. [Modelo de amenazas](../THREAT-MODEL.md) pendiente de revisión del propietario.
 
+## Planificado
+
+- [Landing y auditoría UI/UX con Impeccable](landing.md). Recorrido animado de la foto al diario, ejemplo de porciones y acceso por WhatsApp por $2.000 CLP al mes. Implementación y revisión de la landing y la app en escritorio, iPhone y Android pendientes.
+
 ## Evidencia local
 
 - 57 pruebas en serie con PostgreSQL 17 desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
