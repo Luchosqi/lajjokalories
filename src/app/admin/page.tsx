@@ -1,0 +1,26 @@
+import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { getUserId } from "@/server/identity";
+import { UsagePanel } from "../tracking";
+import { Invite } from "./invite";
+import { appPath } from "@/paths";
+export default async function Admin() {
+  const base = process.env.BETTER_AUTH_URL,
+    admin = process.env.ADMIN_USER_ID?.trim();
+  if (
+    !base ||
+    !admin ||
+    (await getUserId(new Request(base, { headers: await headers() }))) !== admin
+  )
+    notFound();
+  return (
+    <main>
+      <a href={appPath("/")}>← Volver al diario</a>
+      <h1>Administración</h1>
+      <div className="grid">
+        <Invite />
+        <UsagePanel admin />
+      </div>
+    </main>
+  );
+}
