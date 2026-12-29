@@ -12,12 +12,12 @@ type MealAnalysis = {
     carbs: number;
     fat: number;
   } | null;
-  questions: { question: string; options: string[] }[];
+  questions: { question: string; options: {label:string, kcal:number, protein:number, carbs:number, fat:number}[] }[];
   costUsd: number | null;
 };
 ```
 
-El borrador estima el total de la porción descrita en medidas caseras. La energía se expresa en kcal enteras y los macros en gramos. Si no se reconoce comida se devuelve `meal: null` con preguntas vacías. Hay hasta tres preguntas de selección única con dos a cinco opciones distintas. El prompt pide español de Chile. Zod valida la estructura y los rangos, pero el idioma y la precisión nutricional requieren revisión. La interfaz debe mostrar el texto como texto plano y permitir corregir y confirmar los valores. Las respuestas no recalculan automáticamente el borrador.
+El borrador estima el total de la porción descrita en medidas caseras. La energía se expresa en kcal enteras y los macros en gramos. Si no se reconoce comida se devuelve `meal: null` con preguntas vacías. Hay hasta tres preguntas de selección única con dos a cinco opciones distintas. El prompt pide español de Chile. Zod valida la estructura y los rangos, pero el idioma y la precisión nutricional requieren revisión. La interfaz debe mostrar el texto como texto plano y permitir corregir y confirmar los valores. Cada opción describe diferencias aditivas respecto del plato base. El cliente recalcula desde el original, permite omitir preguntas y exige confirmar el resultado.
 
 ## Límites y privacidad
 

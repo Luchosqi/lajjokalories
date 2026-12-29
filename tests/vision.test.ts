@@ -19,7 +19,10 @@ const meal = {
 };
 const question = {
   question: "¿Cuánta palta le pusiste?",
-  options: ["Media", "Una entera"],
+  options: [
+    { label: "Media", kcal: 0, protein: 0, carbs: 0, fat: 0 },
+    { label: "Una entera", kcal: 110, protein: 2, carbs: 3, fat: 10 },
+  ],
 };
 const draft = { meal, questions: [question] };
 function reply(
@@ -114,7 +117,15 @@ test("rechaza datos inconsistentes o truncados y conserva el costo", async (t) =
     reply({ ...draft, questions: Array(4).fill(question) }),
     reply({
       ...draft,
-      questions: [{ ...question, options: ["Una", " Una "] }],
+      questions: [
+        {
+          ...question,
+          options: [
+            question.options[0],
+            { ...question.options[0], label: " media " },
+          ],
+        },
+      ],
     }),
     reply({ ...draft, meal: null }),
     reply({ ...draft, meal: { ...meal, kcal: -1 } }),
