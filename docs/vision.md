@@ -30,3 +30,9 @@ El borrador estima el total de la porción descrita en medidas caseras. La energ
 `VisionError.code` puede ser `missing_key` o `invalid_image` antes del envío, y `timeout`, `provider` o `invalid_response` tras intentar la solicitud. Los errores no incluyen cuerpos del proveedor. `costUsd` refleja [usage.cost](https://openrouter.ai/docs/cookbook/administration/usage-accounting) y se conserva en el error si se pudo leer antes de rechazar el contenido. El valor `null` indica costo desconocido. Un intento fallido puede generar cargos.
 
 Ejecutar `npm test` y `npm run typecheck`. Las pruebas usan imágenes sintéticas y sustituyen fetch sin contactar a OpenRouter.
+
+## Entradas adicionales
+
+El formulario permite describir una comida con el teclado o su dictado nativo. El navegador envía exclusivamente el texto confirmado, hasta 800 caracteres y 3200 bytes, a través de POST /api/vision con Content-Type text/plain y X-Text-Consent yes. El dictado depende del sistema operativo. La app no graba audio.
+
+La foto de la tabla nutricional usa el formato JPEG habitual y X-Photo-Kind label. La instrucción pide una sola columna por porción o por 100 g/ml y una respuesta vacía si no puede leerse. El usuario comprueba los valores, ajusta cuántas porciones consumió y confirma. Las tres modalidades usan el mismo presupuesto y contador diario. Los ensayos de proveedor son simulados.
