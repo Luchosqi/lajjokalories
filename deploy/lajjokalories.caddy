@@ -1,0 +1,21 @@
+lajjokalories.200-35-159-145.sslip.io {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options DENY
+		-Server
+	}
+	request_body {
+		max_size 11MiB
+	}
+	request_body /api/auth/* {
+		max_size 32KiB
+	}
+	reverse_proxy lajjokalories-app:3000 {
+		header_up X-Real-IP {remote_host}
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 35s
+		}
+	}
+}
