@@ -617,3 +617,38 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+.list article .edit {
+  color: inherit;
+  min-height: 32px;
+  text-align: left;
+  justify-content: start;
+  padding: 0;
+  max-width: 100%;
+}
+.edit svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.foods a,
+main > a {
+  color: var(--accent);
+}
+.ingredient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ingredient input {
+  width: 20px;
+  accent-color: var(--accent);
+}
+.modes button {
+  font-size: 13px;
+  padding: 7px;
+}
+.guide:only-child {
+  grid-column: 1/-1;
+  max-width: 540px;
+  width: 100%;
+  margin: auto;
+}

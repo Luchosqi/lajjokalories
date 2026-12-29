@@ -1,4 +1,7 @@
 "use client";
+import { Foods } from "./foods";
+import { appPath } from "@/paths";
+import { Pencil } from "lucide-react";
 import { useTracking, UsagePanel } from "./tracking";
 import { Weights } from "./weights";
 import {
@@ -129,7 +132,8 @@ export default function Diary({
       setBusy(false);
     }
   }
-  const [mode, setMode] = useState<"scan" | "manual">("manual");
+  const [mode, setMode] = useState<"scan" | "manual" | "foods">("manual");
+  const [editing, edit] = useState<Meal>();
   const [draft, setDraft] = useState<Estimate>();
   const [version, reset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
@@ -215,6 +219,14 @@ export default function Diary({
             {!demo && (
               <div className="stack">
                 <UsagePanel admin={admin} />
+                <a className="panel" href={appPath("/api/export")} download>
+                  Descargar mis datos del diario
+                </a>
+                {admin && (
+                  <a className="panel" href={appPath("/admin")}>
+                    Administrar invitaciones
+                  </a>
+                )}
                 <Connection state={wellness} />
               </div>
             )}
@@ -373,7 +385,20 @@ export default function Diary({
                     <Icon />
                   </i>
                   <div>
-                    <b>{m.name}</b>
+                    <button
+                      className="edit"
+                      disabled={busy}
+                      aria-label={"Editar " + m.name}
+                      onClick={() => {
+                        edit(m);
+                        setDraft({ ...m, portion: "" });
+                        reset((v) => v + 1);
+                        modal.current?.showModal();
+                      }}
+                    >
+                      <b>{m.name}</b>
+                      <Pencil size={13} />
+                    </button>
                     <span>
                       {m.time} · {number(m.kcal)} kcal
                     </span>
@@ -449,6 +474,7 @@ export default function Diary({
       </div>{" "}
       <dialog
         onClose={() => {
+          edit(undefined);
           setDraft(undefined);
           setMode("manual");
           reset((v) => v + 1);
@@ -457,7 +483,7 @@ export default function Diary({
         aria-label="Registrar comida"
       >
         <div className="title">
-          <h2>Registrar comida</h2>
+          <h2>{editing ? "Editar comida" : "Registrar comida"}</h2>
           <button
             type="button"
             aria-label="Cerrar"
@@ -479,6 +505,14 @@ export default function Diary({
           >
             Foto con IA
           </button>
+          {!demo && (
+            <button
+              aria-pressed={mode === "foods"}
+              onClick={() => setMode("foods")}
+            >
+              Productos y recetas
+            </button>
+          )}
         </div>
         {mode === "manual" && favorites.length > 0 && (
           <details>
@@ -506,7 +540,15 @@ export default function Diary({
             ))}
           </details>
         )}
-        {mode === "scan" ? (
+        {mode === "foods" ? (
+          <Foods
+            favorites={favorites}
+            accept={(v) => {
+              setDraft(v);
+              setMode("manual");
+            }}
+          />
+        ) : mode === "scan" ? (
           <Scan
             demo={demo}
             accept={(value) => {
@@ -535,19 +577,26 @@ export default function Diary({
               };
               void save(async () => {
                 const row = demo
-                  ? { ...input, id: crypto.randomUUID() }
-                  : await request<Meal>("/api/meals", input);
-                update([...meals, row]);
+                  ? { ...input, id: editing?.id ?? crypto.randomUUID() }
+                  : editing
+                    ? await request<Meal>(
+                        "/api/meals?id=" + editing.id,
+                        input,
+                        "PATCH",
+                      )
+                    : await request<Meal>("/api/meals", input);
+                update(
+                  editing
+                    ? meals.map((m) => (m.id === row.id ? row : m))
+                    : [...meals, row],
+                );
                 form.reset();
                 modal.current?.close();
               });
             }}
           >
-            {draft && (
-              <p>
-                Valores estimados. Corrige la porción y los nutrientes antes de
-                guardar.
-              </p>
+            {draft?.portion && (
+              <p>{draft.portion} · Revisa la estimación antes de guardar.</p>
             )}
             <label>
               Comida
@@ -562,13 +611,19 @@ export default function Diary({
             </label>
             <label>
               Hora
-              <input name="time" type="time" defaultValue="12:00" required />
+              <input
+                name="time"
+                type="time"
+                defaultValue={editing?.time ?? "12:00"}
+                required
+              />
             </label>
             <label>
               Energía (kcal)
               <input
                 name="kcal"
                 defaultValue={draft?.kcal}
+                step="any"
                 type="number"
                 inputMode="numeric"
                 min="0"
@@ -593,7 +648,7 @@ export default function Diary({
             ))}
             {error && <p role="alert">{error}</p>}
             <button disabled={busy} className="primary">
-              Agregar al diario
+              {editing ? "Guardar cambios" : "Agregar al diario"}
             </button>
           </form>
         )}
