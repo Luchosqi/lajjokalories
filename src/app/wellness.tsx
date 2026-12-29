@@ -47,6 +47,7 @@ export function useWellness(day: string, demo: boolean) {
   return {
     settings,
     remember,
+    byDay: days,
     daily: days[day] ?? empty,
     connected,
     link,

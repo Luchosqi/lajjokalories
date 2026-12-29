@@ -18,11 +18,13 @@ function format(n: number | null, key: Metric, unit: string) {
     );
   return Math.round(n).toLocaleString("es-CL") + " " + unit;
 }
-export function Week({ today }: { today: string }) {
-  const [days, set] = useState<Day[]>([]);
+export function Week({ today, local }: { today: string; local?: Day[] }) {
+  const [remote, set] = useState<Day[]>([]);
+  const days = local ?? remote;
   const [error, fail] = useState(false);
   const [metric, select] = useState<Metric>("kcal");
   useEffect(() => {
+    if (local) return;
     let alive = true;
     request<{ days: Day[] }>("/api/reports?end=" + today)
       .then((r) => {
@@ -34,7 +36,7 @@ export function Week({ today }: { today: string }) {
     return () => {
       alive = false;
     };
-  }, [today]);
+  }, [today, local]);
   if (error) return <p role="alert">No se pudo cargar el resumen semanal.</p>;
   if (!days.length) return <p role="status">Calculando tu semana…</p>;
   const current = days.slice(7),
@@ -69,7 +71,13 @@ export function Week({ today }: { today: string }) {
       <div className="columns">
         {current.map((d) => (
           <div key={d.date}>
-            <small>{format(d[metric], metric, "")}</small>
+            <small>
+              {metric === "sleepMinutes" && d.sleepMinutes !== null
+                ? Math.floor(d.sleepMinutes / 60) +
+                  ":" +
+                  String(d.sleepMinutes % 60).padStart(2, "0")
+                : format(d[metric], metric, "")}
+            </small>
             <div
               style={{
                 height: Math.max(2, (70 * (d[metric] ?? 0)) / max),

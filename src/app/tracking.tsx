@@ -80,6 +80,7 @@ export function useTracking(day: string, demo: boolean) {
   }
   return {
     ...data,
+    waterByDay: days,
     waterMl: demo ? (days[day] ?? 0) : data.waterMl,
     commit,
     pending,

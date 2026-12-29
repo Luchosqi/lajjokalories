@@ -199,7 +199,34 @@ export default function Diary({
         </p>
       )}
       <div hidden={tab !== "Progreso"}>
-        {tab === "Progreso" && !demo && <Week today={today} />}
+        {tab === "Progreso" && (
+          <Week
+            today={today}
+            local={
+              demo
+                ? Array.from({ length: 14 }, (_, i) => {
+                    const date = shift(today, i - 13);
+                    const list = meals.filter((m) => m.date === date);
+                    const daily = wellness.byDay[date];
+                    return {
+                      date,
+                      meals: list.length,
+                      kcal: list.length
+                        ? list.reduce((v, m) => v + m.kcal, 0)
+                        : null,
+                      protein: list.length
+                        ? list.reduce((v, m) => v + m.protein, 0)
+                        : null,
+                      waterMl: tracking.waterByDay[date] ?? null,
+                      steps: daily?.steps ?? null,
+                      sleepMinutes: daily?.sleepMinutes ?? null,
+                      activeKcal: daily?.activeKcal ?? null,
+                    };
+                  })
+                : undefined
+            }
+          />
+        )}
         <Composition today={today} demo={demo} />
         <Weights
           today={today}
