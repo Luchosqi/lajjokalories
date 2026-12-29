@@ -1,0 +1,18 @@
+# LajjoKalories
+
+Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
+
+## Diseño del sistema
+
+Monolito modular. El navegador presenta y confirma borradores. Los adaptadores HTTP validan el cuerpo y obtienen el titular desde la sesión. Los casos de uso coordinan los puertos de persistencia e inferencia. El dominio solo contiene valores y reglas puras. Las dependencias apuntan hacia el dominio. La composición concreta vive en el servidor.
+
+- Identidad gestiona sesiones y altas por invitación. Cada consulta o mutación de registros debe filtrar por titular incluso si recibe un identificador válido.
+- Diario guarda fecha civil del usuario, porción, energía y macros confirmados. Mantener el valor histórico cuando cambie un alimento. El peso se registra aparte.
+- Visión recibe solo una imagen normalizada con consentimiento. Reservar cuota antes de llamar al proveedor, imponer plazo y validar su respuesta como entrada externa. Las preguntas no escriben en el diario.
+- Importación futura de Apple Salud con selección local de campos, límites de tamaño y deduplicación por titular y origen.
+
+## Entrega
+
+Ramas cortas por módulo y commits convencionales. Integración local en main tras pruebas. Caddy existente termina HTTPS, solo la aplicación comparte la red web. PostgreSQL permanece en red interna. Antes de publicar se requieren pruebas de aislamiento, migración y restauración, rotación de secretos expuestos, límites de consumo y revisión de seguridad. Nunca incluir datos de salud ni credenciales en logs, fixtures, grafos o Git.
+
+Ver [estado](docs/estado.md).

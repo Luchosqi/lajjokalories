@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+graphify-out/
+*.tsbuildinfo
+coverage/
+*.log
+private/
+*.pem
+*.key
+*.zip
+*.sqlite*
+.next-cache/
+next-env.d.ts
