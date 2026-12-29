@@ -20,7 +20,7 @@ export const profiles = pgTable("tracking_profiles", {
   userId: text("user_id").primaryKey(),
   ...nutrition(),
   heightCm: doublePrecision("height_cm").notNull(),
-  targetKg: doublePrecision("target_kg").notNull(),
+  targetKg: doublePrecision("target_kg"),
 });
 
 export const water = pgTable(

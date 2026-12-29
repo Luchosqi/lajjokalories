@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE tracking_profiles ALTER COLUMN target_kg DROP NOT NULL;
+COMMIT;

@@ -1,3 +1,5 @@
+import { preferences } from "../wellness";
+import { settings } from "../wellness/schema";
 import { randomUUID } from "node:crypto";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import { z } from "zod";
@@ -27,10 +29,14 @@ const positive = z.number().positive();
 const profile = meal.extend({
   kcal: positive,
   heightCm: positive,
-  targetKg: positive,
+  targetKg: positive.nullable(),
 });
 const command = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("profile"), profile }),
+  z.strictObject({
+    kind: z.literal("profile"),
+    settings: preferences.optional(),
+    profile,
+  }),
   z.strictObject({
     kind: z.literal("water"),
     date: dateSchema,
@@ -74,10 +80,20 @@ export async function writeTracking(userId: string, input: unknown) {
   const action = command.parse(input);
   switch (action.kind) {
     case "profile":
-      await db()
-        .insert(profiles)
-        .values({ userId, ...action.profile })
-        .onConflictDoUpdate({ target: profileOwner, set: action.profile });
+      await db().transaction(async (tx) => {
+        await tx
+          .insert(profiles)
+          .values({ userId, ...action.profile })
+          .onConflictDoUpdate({ target: profileOwner, set: action.profile });
+        if (action.settings)
+          await tx
+            .insert(settings)
+            .values({ userId, ...action.settings })
+            .onConflictDoUpdate({
+              target: settings.userId,
+              set: action.settings,
+            });
+      });
       break;
     case "water":
       await db()

@@ -86,7 +86,12 @@ test(
       await db`DROP SCHEMA ${db(schema)} CASCADE`;
       await db.end();
     });
-    for (const file of ["001-identity.sql", "005-tracking.sql"])
+    for (const file of [
+      "001-identity.sql",
+      "005-tracking.sql",
+      "006-wellness.sql",
+      "008-optional-weight-goal.sql",
+    ])
       await db.unsafe(await readFile("migrations/" + file, "utf8"));
     function request(
       cookie: string,
@@ -180,6 +185,16 @@ test(
       kind: "profile",
       profile: { ...profile, kcal: 1800 },
     });
+    await post(a.cookie, {
+      kind: "profile",
+      profile: { ...profile, targetKg: null },
+      settings: { sex: "M", age: 32, cm: 175, kg: 80, pal: 1.6 },
+    });
+    assert.equal((await get(a.cookie)).profile.targetKg, null);
+    assert.equal(
+      (await db`SELECT count(*)::int AS count FROM wellness_settings`)[0].count,
+      1,
+    );
     await post(a.cookie, { kind: "profile", profile });
     await post(a.cookie, water);
     await post(a.cookie, { ...water, waterMl: 250 });

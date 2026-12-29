@@ -6,7 +6,7 @@ import { db } from "../records/db";
 import { connections, days, settings } from "./schema";
 
 const civil = z.iso.date().refine((s) => !s.startsWith("0000"));
-const preferences = z.strictObject({
+export const preferences = z.strictObject({
   age: z.int().min(19).max(78),
   sex: z.enum(["M", "F"]),
   pal: z.number().min(1.4).max(2.5),
