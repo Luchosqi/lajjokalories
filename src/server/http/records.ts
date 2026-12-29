@@ -6,13 +6,13 @@ import {
   HttpError,
   type Session,
 } from "./private";
-async function input(request: Request) {
+export async function jsonInput(request: Request, limit = 8192) {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
   )
     throw new HttpError(415);
-  const bytes = await limitedBody(request, 8192);
+  const bytes = await limitedBody(request, limit);
   try {
     return JSON.parse(
       new TextDecoder("utf-8", { fatal: true }).decode(bytes),
@@ -29,7 +29,16 @@ export function recordHandlers(session: Session, store = records) {
         case "GET":
           return json(await store.listMeals(user, params.get("date") ?? ""));
         case "POST":
-          return json(await store.addMeal(user, await input(req)), 201);
+          return json(await store.addMeal(user, await jsonInput(req)), 201);
+        case "PATCH": {
+          const meal = await store.updateMeal(
+            user,
+            params.get("id") ?? "",
+            await jsonInput(req),
+          );
+          if (!meal) throw new HttpError(404);
+          return json(meal);
+        }
         case "DELETE":
           if (!(await store.deleteMeal(user, params.get("id") ?? "")))
             throw new HttpError(404);
@@ -41,7 +50,7 @@ export function recordHandlers(session: Session, store = records) {
     weights: privateHandler(session, async (req, user) => {
       if (req.method === "GET") return json(await store.listWeights(user));
       if (req.method === "POST")
-        return json(await store.addWeight(user, await input(req)), 201);
+        return json(await store.addWeight(user, await jsonInput(req)), 201);
       throw new HttpError(405);
     }),
   };
