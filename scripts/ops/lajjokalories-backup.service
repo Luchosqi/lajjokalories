@@ -1,0 +1,11 @@
+[Unit]
+Description=Descargar y verificar los respaldos cifrados de LajjoKalories
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=%h/Documentos/Proyectos/vps-creativva/scripts/traer-respaldos lajjokalories
+TimeoutStartSec=10min
+Nice=15
+Restart=on-failure
+RestartSec=30min

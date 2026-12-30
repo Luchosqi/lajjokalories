@@ -1,5 +1,13 @@
 # Operación de LajjoKalories
 
+## Beta privada
+
+El servicio de la VPS usa `PRIVATE_BETA=1` en el archivo privado de configuración. La raíz pide iniciar sesión y no muestra la promoción. Tanto la emisión web de invitaciones como el alta de cuentas responden 403 aunque se presente un código vigente. Los usuarios existentes conservan el acceso y la cuenta administradora puede consultar consumo. El proxy mantiene la ruta con su prefijo y añade `X-Robots-Tag: noindex, nofollow`. Mantener este modo durante las actualizaciones. Verificar el valor antes de recrear la aplicación. La comprobación de salud por sí sola no verifica el cierre de las altas.
+
+La puesta en marcha inicial se hizo antes de publicar la ruta. Solo se habilitó la activación por invitación mientras se creaban las tres cuentas. Tras cerrar las altas se recreó el servicio de aplicación, se comprobó el rechazo de altas y se habilitó la ruta HTTPS. La imagen corresponde al SHA registrado en `/opt/lajjokalories/REVISION`.
+
+El cron de la VPS genera el respaldo a las 03:30 hora del servidor. El temporizador de usuario `lajjokalories-backup.timer` descarga la copia a las 05:00 de Santiago o al reanudar la sesión si el PC estaba apagado. Los archivos de unidad de `scripts/ops/` suponen la ubicación actual de vps-creativva. Para comprobar la última ejecución usar `systemctl --user status lajjokalories-backup.service`. El archivo de configuración tiene una copia cifrada local separada. Renovarla cuando se cambien secretos.
+
 ## Ensayo local
 
 Desde la raíz, con Bash, Docker Compose v2 reciente, OpenSSL y age instalados, ejecutar `scripts/ops/smoke.sh`. Descarga dependencias de construcción si faltan. Precargar `postgres:16-alpine` y `caddy:2`. Usa un proyecto aleatorio, dos redes internas, datos sintéticos y una identidad age temporal. Valida Caddy con una autoridad local efímera, comprueba el reemplazo de X-Real-IP y el rechazo HTTP 413, construcción, salud, invitación, permisos, migración adicional, repetición, reversión tras un error intencional y restauración. Solo elimina recursos de su ensayo. No ejecutarlo en la VPS.
