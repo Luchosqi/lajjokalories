@@ -41,6 +41,15 @@ export function CopyNumber({ phone }: { phone: string }) {
 const portions = ["cuarto", "media", "entera"];
 const labels = ["¼ de palta", "½ palta", "1 palta"];
 
+function photo(name: string) {
+  const base = appPath(`/desayuno/${name}`);
+  return {
+    src: `${base}-544.webp`,
+    srcSet: `${base}-544.webp 544w, ${base}-1088.webp 1088w`,
+    sizes: "(max-width: 760px) 66vw, (max-width: 1320px) 38vw, 510px",
+  };
+}
+
 export function BreakfastStory({ children }: { children: ReactNode }) {
   const story = useRef<HTMLDivElement>(null);
   const [portion, choose] = useState(1);
@@ -108,9 +117,7 @@ export function BreakfastStory({ children }: { children: ReactNode }) {
                   onError={() => {
                     if (index === portion) setFailed(true);
                   }}
-                  src={appPath(`/desayuno/${name}-544.webp`)}
-                  srcSet={`${appPath(`/desayuno/${name}-544.webp`)} 544w, ${appPath(`/desayuno/${name}-1088.webp`)} 1088w`}
-                  sizes="(max-width: 760px) 66vw, (max-width: 1320px) 38vw, 510px"
+                  {...photo(name)}
                   hidden={index !== portion || failed}
                 />
               ) : null,
@@ -142,15 +149,14 @@ export function BreakfastStory({ children }: { children: ReactNode }) {
             ¿Cuánta palta <br />
             <em>le pusiste?</em>
           </h2>
-          {ready && !failed && (
+          {!failed && (
             <img
               className={s.mini}
               key={portion}
               alt=""
               width={112}
               height={112}
-              loading="lazy"
-              src={appPath(`/desayuno/${portions[portion]}-544.webp`)}
+              {...photo(portions[portion])}
               onError={() => setFailed(true)}
             />
           )}
