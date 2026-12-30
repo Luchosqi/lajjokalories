@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getUserId } from "@/server/identity";
+import { privateBeta } from "@/server/identity/beta";
 import { UsagePanel } from "../tracking";
 import { Invite } from "./invite";
 import { appPath } from "@/paths";
@@ -19,7 +20,11 @@ export default async function Admin() {
       <a href={appPath("/")}>← Volver al diario</a>
       <h1>Administración</h1>
       <div className="grid">
-        <Invite />
+        {privateBeta() ? (
+          <p>Beta privada. Las altas están cerradas.</p>
+        ) : (
+          <Invite />
+        )}
         <UsagePanel admin />
       </div>
     </main>

@@ -22,8 +22,10 @@ export async function request<T>(
 }
 export function Account({
   status = "ready",
+  closed = false,
 }: {
   status?: "ready" | "demo" | "unavailable";
+  closed?: boolean;
 }) {
   const [signup, toggle] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,17 +37,21 @@ export function Account({
           <Flame aria-hidden="true" />
           LajjoKalories
         </strong>
-        <a
-          href={appPath("/")}
-          style={{
-            color: "inherit",
-            display: "inline-flex",
-            alignItems: "center",
-            minHeight: 44,
-          }}
-        >
-          ← Volver a la portada
-        </a>
+        {closed ? (
+          <small>Beta privada</small>
+        ) : (
+          <a
+            href={appPath("/")}
+            style={{
+              color: "inherit",
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44,
+            }}
+          >
+            ← Volver a la portada
+          </a>
+        )}
       </header>
       <h1>{signup ? "Activa tu invitación" : "Inicia sesión"}</h1>
       {status === "unavailable" ? (
@@ -146,17 +152,19 @@ export function Account({
               {busy ? "Un momento…" : signup ? "Crear cuenta" : "Entrar"}
             </button>
           </fieldset>
-          <button
-            disabled={busy}
-            type="button"
-            style={{ width: "100%" }}
-            onClick={() => {
-              toggle(!signup);
-              setError(false);
-            }}
-          >
-            {signup ? "Ya tengo cuenta" : "Tengo una invitación"}
-          </button>
+          {!closed && (
+            <button
+              disabled={busy}
+              type="button"
+              style={{ width: "100%" }}
+              onClick={() => {
+                toggle(!signup);
+                setError(false);
+              }}
+            >
+              {signup ? "Ya tengo cuenta" : "Tengo una invitación"}
+            </button>
+          )}
         </form>
       )}
     </main>

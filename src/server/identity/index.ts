@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import postgres from "postgres";
 import { z } from "zod";
 import { digest, emailSchema } from "./invitations";
+import { privateBeta } from "./beta";
 import * as schema from "./schema";
 
 const signup = z.strictObject({
@@ -107,6 +108,8 @@ RETURNING hits`;
     }
     if (!publicUrl.pathname.startsWith(basePath + "/")) return failure(404);
     const path = publicUrl.pathname.slice(basePath.length);
+    if (path === "/api/auth/sign-up/email" && privateBeta())
+      return failure(403);
     const read = request.method === "GET" && path === "/api/auth/get-session";
     if (
       !read &&

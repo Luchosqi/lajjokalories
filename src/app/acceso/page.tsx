@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getUserId } from "@/server/identity";
+import { privateBeta } from "@/server/identity/beta";
 import { Account } from "../account";
 
 export const dynamic = "force-dynamic";
@@ -29,5 +30,5 @@ export default async function AccessPage() {
   }
   // Next.js adds the configured basePath to server redirects.
   if (userId) redirect("/");
-  return <Account />;
+  return <Account closed={privateBeta()} />;
 }

@@ -8,6 +8,7 @@ import {
   type Session,
 } from "../http/private";
 import { emailSchema, issueInvitation } from "../identity/invitations";
+import { privateBeta } from "../identity/beta";
 
 const input = z.strictObject({ email: emailSchema });
 
@@ -28,7 +29,7 @@ async function admit(sql: postgres.Sql, admin: string) {
 export function adminInvitations(session: Session) {
   return privateHandler(session, async (request, userId) => {
     const admin = process.env.ADMIN_USER_ID?.trim();
-    if (!admin || userId !== admin) throw new HttpError(403);
+    if (privateBeta() || !admin || userId !== admin) throw new HttpError(403);
     const url = process.env.DATABASE_URL;
     if (!url?.trim()) throw new HttpError(503);
     const client = (pool ??= postgres(url, { max: 2, idle_timeout: 1 }));

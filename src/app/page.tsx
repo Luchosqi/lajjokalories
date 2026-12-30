@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { getUserId } from "@/server/identity";
+import { privateBeta } from "@/server/identity/beta";
 import { Account } from "./account";
 import Diary from "./diary";
 import { Landing } from "./landing/landing";
@@ -23,7 +24,7 @@ export default async function Page({
       (await searchParams).demo === "1"
     )
       return <Diary today={today} demo />;
-    return <Landing />;
+    return privateBeta() ? <Account status="unavailable" closed /> : <Landing />;
   }
   let id: string | null;
   try {
@@ -33,7 +34,7 @@ export default async function Page({
   } catch {
     return <Account status="unavailable" />;
   }
-  if (!id) return <Landing />;
+  if (!id) return privateBeta() ? <Account closed /> : <Landing />;
   return (
     <Diary today={today} admin={id === process.env.ADMIN_USER_ID?.trim()} />
   );

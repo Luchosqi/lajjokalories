@@ -63,6 +63,13 @@ test(
     const old = await issueInvitation(db, email);
     const invitation = await issueInvitation(db, email);
     const body = { ...details, invitation };
+    process.env.PRIVATE_BETA = "1";
+    try {
+      assert.equal((await signup(body)).status, 403);
+      assert.equal((await db`SELECT count(*)::int AS n FROM "user"`)[0].n, 0);
+    } finally {
+      delete process.env.PRIVATE_BETA;
+    }
     assert.equal((await signup({ ...body, invitation: old })).status, 403);
     assert.equal(
       (await signup({ ...body, email: "b@example.org" })).status,
