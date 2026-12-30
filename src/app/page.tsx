@@ -2,19 +2,31 @@ import { headers } from "next/headers";
 import { getUserId } from "@/server/identity";
 import { Account } from "./account";
 import Diary from "./diary";
+import { Landing } from "./landing/landing";
 export const dynamic = "force-dynamic";
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ demo?: string }>;
+}) {
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Santiago",
   }).format(new Date());
-  if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development")
-    return <Diary today={today} demo />;
-  if (!process.env.BETTER_AUTH_URL)
-    return <main>El servicio aún no está configurado.</main>;
-  const id = await getUserId(
-    new Request(process.env.BETTER_AUTH_URL, { headers: await headers() }),
-  );
-  if (!id) return <Account />;
+  const { DATABASE_URL, BETTER_AUTH_URL, BETTER_AUTH_SECRET } = process.env;
+  if (!DATABASE_URL || !BETTER_AUTH_URL || (BETTER_AUTH_SECRET?.length ?? 0) < 32) {
+    if (process.env.NODE_ENV === "development" && (await searchParams).demo === "1")
+      return <Diary today={today} demo />;
+    return <Landing />;
+  }
+  let id: string | null;
+  try {
+    id = await getUserId(
+      new Request(BETTER_AUTH_URL, { headers: await headers() }),
+    );
+  } catch {
+    return <Account status="unavailable" />;
+  }
+  if (!id) return <Landing />;
   return (
     <Diary today={today} admin={id === process.env.ADMIN_USER_ID?.trim()} />
   );
