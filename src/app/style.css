@@ -377,7 +377,7 @@ body:has(dialog[open]) {
   gap: 9px;
   color: var(--accent);
   cursor: pointer;
-  min-height: 32px;
+  min-height: 44px;
 }
 .energy summary:after {
   content: "+";
@@ -480,15 +480,24 @@ dialog summary {
     font-size: 12px;
     gap: 4px;
   }
-  .list article button {
-    min-width: 36px;
-  }
   .list article i {
     width: 36px;
     height: 36px;
   }
   .pair {
     gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .calendar {
+    margin-inline: -12px;
+    padding-inline: 2px;
+  }
+  .list article {
+    flex-wrap: wrap;
+  }
+  .list article div {
+    flex-basis: calc(100% - 46px);
   }
 }
 .guide h2 {
@@ -595,6 +604,7 @@ summary,
   cursor: pointer;
 }
 summary {
+  min-height: 44px;
   padding: 12px 0;
   font-size: 14px;
 }
@@ -619,7 +629,7 @@ summary {
 }
 .list article .edit {
   color: inherit;
-  min-height: 32px;
+  min-height: 44px;
   text-align: left;
   justify-content: start;
   padding: 0;
