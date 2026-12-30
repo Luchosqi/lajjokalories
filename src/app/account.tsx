@@ -20,84 +20,154 @@ export async function request<T>(
   }
   return response.json();
 }
-export function Account() {
+export function Account({
+  status = "ready",
+}: {
+  status?: "ready" | "demo" | "unavailable";
+}) {
   const [signup, toggle] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   return (
-    <main style={{ maxWidth: 540 }}>
-      <header>
+    <main style={{ maxWidth: 540, paddingInline: "min(5%, 32px)" }}>
+      <header style={{ flexWrap: "wrap", gap: 8 }}>
         <strong>
-          <Flame />
+          <Flame aria-hidden="true" />
           LajjoKalories
         </strong>
-      </header>
-      <h1>{signup ? "Activa tu invitación" : "Inicia sesión"}</h1>
-      <form
-        className="panel"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const data = Object.fromEntries(new FormData(e.currentTarget));
-          setBusy(true);
-          setError(false);
-          try {
-            await request(
-              "/api/auth/" + (signup ? "sign-up" : "sign-in") + "/email",
-              data,
-            );
-            location.reload();
-          } catch {
-            setError(true);
-            setBusy(false);
-          }
-        }}
-      >
-        {signup && (
-          <label>
-            Nombre
-            <input name="name" autoComplete="name" required maxLength={100} />
-          </label>
-        )}
-        <label>
-          Correo electrónico
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Contraseña
-          <input
-            name="password"
-            type="password"
-            autoComplete={signup ? "new-password" : "current-password"}
-            minLength={12}
-            maxLength={128}
-            required
-          />
-        </label>
-        {signup && (
-          <label>
-            Código de invitación
-            <input name="invitation" autoComplete="off" required />
-          </label>
-        )}
-        {error && (
-          <p role="alert">
-            No se pudo acceder. Revisa los datos e inténtalo de nuevo.
-          </p>
-        )}
-        <button disabled={busy} className="primary">
-          {signup ? "Crear cuenta" : "Entrar"}
-        </button>
-        <button
-          disabled={busy}
-          type="button"
-          onClick={() => {
-            toggle(!signup);
-            setError(false);
+        <a
+          href={appPath("/")}
+          style={{
+            color: "inherit",
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: 44,
           }}
         >
-          {signup ? "Ya tengo cuenta" : "Tengo una invitación"}
-        </button>
-      </form>
+          ← Volver a la portada
+        </a>
+      </header>
+      <h1>{signup ? "Activa tu invitación" : "Inicia sesión"}</h1>
+      {status === "unavailable" ? (
+        <section className="panel">
+          <p role="alert">El acceso no está disponible en este momento.</p>
+          <a href={appPath("/acceso")} style={actionLink} className="primary">
+            Volver a intentar
+          </a>
+        </section>
+      ) : (
+        <form
+          className="panel"
+          method="post"
+          autoComplete={status === "demo" ? "off" : "on"}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (status !== "ready" || busy) return;
+            const data = Object.fromEntries(new FormData(e.currentTarget));
+            setBusy(true);
+            setError(false);
+            try {
+              await request(
+                "/api/auth/" + (signup ? "sign-up" : "sign-in") + "/email",
+                data,
+              );
+              location.replace(appPath("/"));
+            } catch {
+              setError(true);
+              setBusy(false);
+            }
+          }}
+        >
+          {status === "demo" && (
+            <>
+              <p>
+                El acceso no está configurado en este entorno de desarrollo.
+                Puedes probar el diario sin crear una cuenta.
+              </p>
+              <a
+                href={appPath("/?demo=1")}
+                style={actionLink}
+                className="primary"
+              >
+                Abrir el diario de demostración
+              </a>
+            </>
+          )}
+          <fieldset
+            disabled={status === "demo" || busy}
+            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+          >
+            {signup && (
+              <label>
+                Nombre
+                <input
+                  name="name"
+                  autoComplete="name"
+                  required
+                  maxLength={100}
+                />
+              </label>
+            )}
+            <label>
+              Correo electrónico
+              <input name="email" type="email" autoComplete="email" required />
+            </label>
+            <label>
+              Contraseña
+              {signup && <small> (12 a 128 caracteres)</small>}
+              <input
+                key={signup ? "new" : "current"}
+                name="password"
+                type="password"
+                autoComplete={signup ? "new-password" : "current-password"}
+                minLength={12}
+                maxLength={128}
+                required
+              />
+            </label>
+            {signup && (
+              <label>
+                Código de invitación
+                <input name="invitation" autoComplete="off" required />
+              </label>
+            )}
+            {error && (
+              <p role="alert">
+                {signup
+                  ? "No se pudo crear la cuenta. Revisa el correo y el código. Si tu invitación venció, pide una nueva."
+                  : "No se pudo acceder. Revisa los datos e inténtalo de nuevo."}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={status === "demo" || busy}
+              className="primary"
+            >
+              {busy ? "Un momento…" : signup ? "Crear cuenta" : "Entrar"}
+            </button>
+          </fieldset>
+          <button
+            disabled={busy}
+            type="button"
+            style={{ width: "100%" }}
+            onClick={() => {
+              toggle(!signup);
+              setError(false);
+            }}
+          >
+            {signup ? "Ya tengo cuenta" : "Tengo una invitación"}
+          </button>
+        </form>
+      )}
     </main>
   );
 }
+
+const actionLink = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  textDecoration: "none",
+  textAlign: "center",
+  padding: 10,
+} as const;
