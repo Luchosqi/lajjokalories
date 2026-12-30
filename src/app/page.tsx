@@ -13,8 +13,15 @@ export default async function Page({
     timeZone: "America/Santiago",
   }).format(new Date());
   const { DATABASE_URL, BETTER_AUTH_URL, BETTER_AUTH_SECRET } = process.env;
-  if (!DATABASE_URL || !BETTER_AUTH_URL || (BETTER_AUTH_SECRET?.length ?? 0) < 32) {
-    if (process.env.NODE_ENV === "development" && (await searchParams).demo === "1")
+  if (
+    !DATABASE_URL ||
+    !BETTER_AUTH_URL ||
+    (BETTER_AUTH_SECRET?.length ?? 0) < 32
+  ) {
+    if (
+      process.env.NODE_ENV === "development" &&
+      (await searchParams).demo === "1"
+    )
       return <Diary today={today} demo />;
     return <Landing />;
   }
