@@ -48,7 +48,12 @@ docker run --rm --network "$PROXY_NETWORK" -v "$tmp/root.crt:/tmp/root.crt:ro" \
     const html = await page.text();
     if (!page.ok || page.url !== base || !html.includes("/lajjokalories/_next/") || !html.includes("/lajjokalories/manifest.webmanifest")) throw Error("Página o recursos incorrectos "+page.status);
     const manifest=await (await fetch(base+"manifest.webmanifest")).json()
-    if(manifest.scope!=="/lajjokalories/"||manifest.start_url!==manifest.scope)throw Error("Ámbito de instalación incorrecto");
+    if(manifest.scope!=="/lajjokalories/"||manifest.start_url!==manifest.scope+"diario")throw Error("Ámbito de instalación incorrecto");
+    if(!html.includes("Tus calorías,")||!html.includes("Ingresar"))throw Error("Portada pública");
+    for (const [from,to] of [["presentacion",""],["diario","acceso"]]) {
+      const response=await fetch(base+from);
+      if(!response.ok||response.url!==base+to)throw Error("Ruta pública incorrecta "+from);
+    }
     for(const icon of manifest.icons)if(!icon.src.startsWith(manifest.scope)||!(await fetch(new URL(icon.src,base))).ok)throw Error("Icono incorrecto");
     for (const ip of ["192.0.2.1","192.0.2.2"]) {
       const r = await fetch(url + "get-session", {headers: {"X-Real-IP": ip}});
@@ -81,8 +86,15 @@ docker compose exec -T app node invite.cjs sample@example.invalid | docker run -
     const cookie=header.split(";")[0];
     const diary=()=>fetch(base+"meals?date=2026-01-01",{headers:{cookie}});
     if(!(await diary()).ok)throw Error("Sesión");
+    const root=new URL("../",base);
+    const landing=await (await fetch(root,{headers:{cookie}})).text();
+    if(!landing.includes("Tus calorías,")||!landing.includes("Mi diario")||landing.includes("Cerrar sesión"))throw Error("Portada con sesión");
+    const access=await fetch(new URL("acceso",root),{headers:{cookie}});
+    if(access.url!==root.href+"diario"||!(await access.text()).includes("Cerrar sesión"))throw Error("Ingreso al diario");
     await post("sign-out",{},cookie);
     if((await diary()).status!==401)throw Error("Revocación");
+    const locked=await fetch(new URL("diario",root),{headers:{cookie}});
+    if(locked.url!==root.href+"acceso")throw Error("Diario tras salir");
     await post("sign-in/email",{email,password});
     console.log("Alta, sesión privada, revocación y acceso bajo la subruta OK");
   })()'
