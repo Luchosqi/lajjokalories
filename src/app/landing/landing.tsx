@@ -1,18 +1,22 @@
 import { ArrowDown, ArrowUpRight, Flame, Plus } from "lucide-react";
 import { appPath } from "@/paths";
+import { privateBeta } from "@/server/identity/beta";
 import { BreakfastStory, CopyNumber } from "./story";
 import s from "./landing.module.css";
 
 const price = "$2.000 CLP al mes";
 const phone = "+56 9 4743 6748";
-const draft = `Hola Luis, quiero usar LajjoKalories por ${price}. ¿Cómo puedo comenzar?`;
-const contact = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(draft)}`;
 const intake = [1720, 1940, 1680, 2080, 1830, 1910, 1790];
 const average = Math.round(
   intake.reduce((sum, n) => sum + n, 0) / intake.length,
 );
 
 function Contact() {
+  const closed = privateBeta();
+  const draft = closed
+    ? `Hola Luis, me interesa LajjoKalories por ${price}. ¿Me avisas cuando se abran los cupos?`
+    : `Hola Luis, quiero usar LajjoKalories por ${price}. ¿Cómo puedo comenzar?`;
+  const contact = `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(draft)}`;
   return (
     <a className={s.contact} href={contact} rel="noreferrer">
       <svg
@@ -33,7 +37,7 @@ function Contact() {
           d="M8 6.8c.6-.5 1.5-.4 1.7.1l1 2.4c.3.6-.5 1.2-1 1.8.6 1.4 2 2.6 3.5 3.2l1.2-1.3c.2-.2.5-.2.8-.1l2.3 1.1c.7.4.2 2.1-.7 2.7-3.7 2.7-13.3-6.2-8.8-9.9Z"
         />
       </svg>
-      Pedir acceso por WhatsApp
+      {closed ? "Consultar por WhatsApp" : "Pedir acceso por WhatsApp"}
     </a>
   );
 }
@@ -62,6 +66,7 @@ const questions = [
 ];
 
 export function Landing() {
+  const closed = privateBeta();
   return (
     <main className={s.page} id="inicio">
       <header className={s.header}>
@@ -92,7 +97,8 @@ export function Landing() {
           <div className={s.offer}>
             <Contact />
             <span>
-              <strong>$2.000</strong> CLP al mes<span>Por invitación</span>
+              <strong>$2.000</strong> CLP al mes
+              <span>{closed ? "Beta privada" : "Por invitación"}</span>
             </span>
           </div>
           <small>
@@ -161,8 +167,9 @@ export function Landing() {
           $2.000 <em>CLP al mes</em>
         </h2>
         <p>
-          El acceso es por invitación. Escríbele a Luis Jaramillo Olate para
-          coordinar el pago y recibir tu código.
+          {closed
+            ? "Por ahora, la beta está cerrada. Escríbele a Luis Jaramillo Olate si quieres saber cuándo se abren nuevos cupos."
+            : "El acceso es por invitación. Escríbele a Luis Jaramillo Olate para coordinar el pago y recibir tu código."}
         </p>
         <Contact />
         <CopyNumber phone={phone} />
@@ -173,8 +180,10 @@ export function Landing() {
           LajjoKalories
         </a>
         <a href={appPath("/acceso")}>
-          Ya tengo una invitación <ArrowUpRight size={16} aria-hidden="true" />
+          {closed ? "Ya tengo una cuenta" : "Ya tengo una invitación"}{" "}
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
+        <a href="/">Volver a LajjoLab</a>
       </footer>
     </main>
   );

@@ -38,7 +38,12 @@ export function Account({
           LajjoKalories
         </strong>
         {closed ? (
-          <small>Beta privada</small>
+          <a
+            href={appPath("/presentacion")}
+            style={{ color: "inherit", paddingBlock: 12 }}
+          >
+            Ver presentación
+          </a>
         ) : (
           <a
             href={appPath("/")}
