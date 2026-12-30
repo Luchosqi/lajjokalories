@@ -2,6 +2,7 @@
 import { appPath } from "@/paths";
 import { Camera, ImagePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { breakfast } from "@/domain/breakfast";
 import {
   adjust,
   scaleEstimate,
@@ -11,26 +12,6 @@ import {
 type Draft = {
   meal: Estimate | null;
   questions: { question: string; options: Choice[] }[];
-};
-const example: Draft = {
-  meal: {
-    name: "Tostada con palta",
-    portion: "Una tostada con media palta",
-    kcal: 260,
-    protein: 6,
-    carbs: 32,
-    fat: 12,
-  },
-  questions: [
-    {
-      question: "¿Cuánta palta usaste?",
-      options: [
-        { label: "Un cuarto", kcal: -55, protein: -1, carbs: -2, fat: -5 },
-        { label: "Media", kcal: 0, protein: 0, carbs: 0, fat: 0 },
-        { label: "Una entera", kcal: 110, protein: 2, carbs: 4, fat: 10 },
-      ],
-    },
-  ],
 };
 async function compress(file: File) {
   if (file.size > 20 * 1024 ** 2)
@@ -261,7 +242,7 @@ export function Scan({
           <button
             className="primary"
             disabled={busy || (!demo && !description.trim())}
-            onClick={() => (demo ? setDraft(example) : analyze())}
+            onClick={() => (demo ? setDraft(breakfast) : analyze())}
           >
             {demo ? "Probar descripción de ejemplo" : "Enviar y estimar"}
           </button>
@@ -283,7 +264,7 @@ export function Scan({
                     },
                     questions: [],
                   }
-                : example,
+                : breakfast,
             )
           }
         >
