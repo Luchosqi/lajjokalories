@@ -2,7 +2,7 @@
 
 ## Beta privada
 
-El servicio de la VPS usa `PRIVATE_BETA=1` en el archivo privado de configuración. La raíz pide iniciar sesión y no muestra la promoción. Tanto la emisión web de invitaciones como el alta de cuentas responden 403 aunque se presente un código vigente. Los usuarios existentes conservan el acceso y la cuenta administradora puede consultar consumo. El proxy mantiene la ruta con su prefijo y añade `X-Robots-Tag: noindex, nofollow`. Mantener este modo durante las actualizaciones. Verificar el valor antes de recrear la aplicación. La comprobación de salud por sí sola no verifica el cierre de las altas.
+El servicio de la VPS usa `PRIVATE_BETA=1` en el archivo privado de configuración. La raíz muestra la portada pública, incluso con sesión. El acceso está en `/lajjokalories/acceso` y el diario protegido en `/lajjokalories/diario`. Tanto la emisión web de invitaciones como el alta de cuentas responden 403 aunque se presente un código vigente. Los usuarios existentes conservan el acceso y la cuenta administradora puede consultar consumo. El proxy mantiene la ruta con su prefijo y añade `X-Robots-Tag: noindex, nofollow`. Mantener este modo durante las actualizaciones. Verificar el valor antes de recrear la aplicación. La comprobación de salud por sí sola no verifica el cierre de las altas.
 
 La puesta en marcha inicial se hizo antes de publicar la ruta. Solo se habilitó la activación por invitación mientras se creaban las tres cuentas. Tras cerrar las altas se recreó el servicio de aplicación, se comprobó el rechazo de altas y se habilitó la ruta HTTPS. La imagen corresponde al SHA registrado en `/opt/lajjokalories/REVISION`.
 

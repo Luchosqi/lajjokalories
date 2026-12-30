@@ -2,7 +2,7 @@
 
 Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000/lajjokalories/. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
 
-La raíz muestra la [portada](docs/landing.md) a los visitantes y el diario a las cuentas con sesión. El ingreso y la activación están en `/lajjokalories/acceso`. Para probar el diario sin cuenta en desarrollo sin configuración de identidad, abrir http://localhost:3000/lajjokalories/?demo=1 y usar solo datos ficticios. Esta opción está deshabilitada en producción.
+La [portada](docs/landing.md) está en `/lajjokalories/` con o sin sesión. «Ingresar» abre `/lajjokalories/acceso` y el diario privado está en `/lajjokalories/diario`. En beta privada el registro está cerrado. Para probar el diario sin cuenta en desarrollo sin configuración de identidad, abrir http://localhost:3000/lajjokalories/diario?demo=1 y usar solo datos ficticios. Esta opción está deshabilitada en producción.
 
 ## Desarrollo con poca memoria
 

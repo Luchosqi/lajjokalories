@@ -9,11 +9,11 @@
 - La comparación de peso incluye dos períodos de siete días. Calcula una media por fecha civil antes de promediar la semana. Los días sin medición se excluyen.
 - [Importación de pesajes](imports.md) desde CSV o XML/ZIP de Apple Salud y [seguimiento de actividad y sueño](wellness.md). El reloj no aumenta la meta de ingesta. El atajo necesita configuración en iOS.
 - [Despliegue y recuperación](operations.md) con contenedores y respaldo cifrado. [Modelo de amenazas](../THREAT-MODEL.md) pendiente de revisión del propietario.
-- [Portada animada](landing.md) con simulación de porciones y contacto por WhatsApp. Durante la beta privada se muestra solo el ingreso. La sesión activa abre el diario. El cobro y la renovación quedan fuera de la app.
+- [Portada animada](landing.md) con simulación de porciones y contacto por WhatsApp. La portada es pública. Al ingresar, la sesión abre el diario en `/lajjokalories/diario`. La portada ofrece «Mi diario» a quien ya inició sesión. El cobro y la renovación quedan fuera de la app.
 
 ## Beta privada en la VPS
 
-El 30 de diciembre de 2026 se desplegó la imagen de `6e5a9b4` en [lajjolab.com/lajjokalories/](https://lajjolab.com/lajjokalories/). Se configuraron una cuenta administradora y dos de prueba. El registro y la emisión de invitaciones están deshabilitados. Se verificó por HTTPS el acceso al diario y al perfil de las tres, la restricción de administración, la revocación de sesión y la respuesta 401 al leer el diario sin sesión. La prueba de visión con una imagen sintética detectó comida y devolvió una pregunta.
+El 30 de diciembre de 2026 se desplegó la beta inicial de `6e5a9b4` y se actualizó la navegación a `5b95649` en [lajjolab.com/lajjokalories/](https://lajjolab.com/lajjokalories/). Se configuraron una cuenta administradora y dos de prueba. El registro y la emisión de invitaciones están deshabilitados. Se verificó por HTTPS el acceso al diario y al perfil de las tres, la restricción de administración, la revocación de sesión y la respuesta 401 al leer el diario sin sesión. La prueba de visión con una imagen sintética detectó comida y devolvió una pregunta.
 
 Se verificaron las nueve migraciones y la restauración de un respaldo cifrado con los tres usuarios en PostgreSQL 16 aislado. Ver [operación de la beta](operations.md#beta-privada).
 
@@ -27,4 +27,4 @@ Se verificaron las nueve migraciones y la restauración de un respaldo cifrado c
 
 ## Pendiente en destino
 
-Validar en iPhone y Android físicos la instalación, la cámara y los recordatorios. Probar el atajo en iOS. Revisar preferencias de retención del proveedor antes de usar fotos personales. Falta un correo operativo para Open Food Facts. Antes de admitir clientes, revisar la seguridad del origen compartido, las credenciales, la vuelta desde WhatsApp y las condiciones de pago, renovación y baja. En desarrollo sin configuración de identidad, la demo en memoria se abre con `/lajjokalories/?demo=1`. No utilizar datos privados en ella.
+Validar en iPhone y Android físicos la instalación, la cámara y los recordatorios. Probar el atajo en iOS. Revisar preferencias de retención del proveedor antes de usar fotos personales. Falta un correo operativo para Open Food Facts. Antes de admitir clientes, revisar la seguridad del origen compartido, las credenciales, la vuelta desde WhatsApp y las condiciones de pago, renovación y baja. En desarrollo sin configuración de identidad, la demo en memoria se abre con `/lajjokalories/diario?demo=1`. No utilizar datos privados en ella.

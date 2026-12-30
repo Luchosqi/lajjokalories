@@ -1,6 +1,6 @@
 # LajjoKalories · De la foto al diario
 
-**Implementada y probada localmente.** La landing presenta el servicio a quien llega por primera vez. Quien ya tiene una sesión abierta entra directo al diario. La [auditoría inicial](auditoria-ui-ux.md) documenta los cambios y los límites de la verificación. El guion que sigue conserva la propuesta de diseño.
+**Publicada en [LajjoKalories](https://lajjolab.com/lajjokalories/).** La portada presenta el servicio e incluye «Ingresar» o «Mi diario», según la sesión. El enlace anterior `/lajjokalories/presentacion` redirige a la portada. La [auditoría inicial](auditoria-ui-ux.md) documenta los cambios y los límites de la verificación. El guion que sigue conserva la propuesta de diseño.
 
 La versión implementada abre con «Tus calorías, en una foto». La pregunta sobre la palta introduce la demo. En escritorio el plato sigue el scroll y se reduce al ver el diario de ejemplo. En el teléfono se muestra la porción junto al selector. Las imágenes son ilustraciones fotorrealistas generadas para la app.
 
@@ -63,15 +63,16 @@ Antes de publicar, acordar con Luis cómo se cobra, renueva y cancela el acceso.
 - **¿Las calorías del reloj se suman a mi meta?** El mantenimiento estima lo que gastas en un día habitual. La meta indica cuánto comer según tu objetivo. La actividad del reloj se muestra aparte para evitar contarla dos veces.
 - **¿Puedo traer mis datos?** El peso se puede [importar desde CSV o desde una exportación de Apple Salud](imports.md). Para actividad y sueño hay registro manual y un [atajo opcional en iOS](wellness.md). Evitar prometer sincronización automática con cualquier reloj, pérdida localizada de grasa o resultados físicos garantizados.
 
-## Integración propuesta
+## Navegación implementada
 
 | Entrada | Resultado esperado |
 | --- | --- |
 | `/lajjokalories/` sin sesión | Landing compartible en lajjolab.com con «Ingresar» siempre localizable. |
-| `/lajjokalories/` con sesión, incluida la PWA | Diario sin pasar por la promoción ni cargar sus fotos. Mantener inicio y alcance del [manifest](../src/app/manifest.ts). |
-| `/lajjokalories/acceso` | Reutilizar [Account](../src/app/account.tsx) para ingreso y activación. Tras autenticar, ir a la raíz. Si ya hay sesión, abrir el diario directamente. |
+| `/lajjokalories/` con sesión | Portada con «Mi diario». |
+| `/lajjokalories/diario`, inicio de la [PWA](../src/app/manifest.ts) | Diario privado o redirección al ingreso si falta sesión. |
+| `/lajjokalories/acceso` | Reutilizar [Account](../src/app/account.tsx) para ingreso y activación. Tras autenticar, ir al diario. La beta bloquea las activaciones. Si ya hay sesión, abrir el diario directamente. |
 | `/lajjokalories/admin` y API | Conservar autorización, aislamiento por cuenta y rutas. No incluir datos privados en la respuesta pública ni en caché compartida. |
-| Desarrollo sin base de datos | La portada se abre en la raíz. El diario en memoria está en `/lajjokalories/?demo=1` y se enlaza desde el acceso. |
+| Desarrollo sin base de datos | La portada se abre en la raíz. El diario en memoria está en `/lajjokalories/diario?demo=1` y se enlaza desde el acceso. |
 
 Mantener el [prefijo de la app](../src/paths.ts) en enlaces, imágenes y redirecciones, sin subdominios. Separar el contenido público del componente interactivo y aislar sus estilos del diario. Probar sesión vencida, cierre y regreso desde WhatsApp. Un fallo del servicio debe ofrecer recuperación sin exponer el diario.
 
