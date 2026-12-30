@@ -9,18 +9,16 @@
 - La comparación de peso incluye dos períodos de siete días. Calcula una media por fecha civil antes de promediar la semana. Los días sin medición se excluyen.
 - [Importación de pesajes](imports.md) desde CSV o XML/ZIP de Apple Salud y [seguimiento de actividad y sueño](wellness.md). El reloj no aumenta la meta de ingesta. El atajo necesita configuración en iOS.
 - [Despliegue y recuperación](operations.md) con contenedores y respaldo cifrado. [Modelo de amenazas](../THREAT-MODEL.md) pendiente de revisión del propietario.
-
-## Planificado
-
-- [Landing y auditoría UI/UX con Impeccable](landing.md). Recorrido animado de la foto al diario, ejemplo de porciones y acceso por WhatsApp por $2.000 CLP al mes. Implementación y revisión de la landing y la app en escritorio, iPhone y Android pendientes.
+- [Portada animada](landing.md) para visitantes con simulación de porciones y contacto por WhatsApp por $2.000 CLP al mes. La sesión activa abre el diario. El cobro y la renovación quedan fuera de la app.
 
 ## Evidencia local
 
-- 57 pruebas en serie con PostgreSQL 17 desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
+- 61 pruebas en serie con PostgreSQL 17 desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
+- [Revisión UI/UX con Impeccable](auditoria-ui-ux.md). Portada en escritorio y móvil emulado, alta con invitación, plan, registro de una comida, persistencia y cierre de sesión con una cuenta de prueba.
 - Compilación local con un solo proceso de generación de Next.js y límite de memoria de 1500 MiB. La ruta de administración se resuelve por solicitud.
 - Chrome a 414 × 896 con datos ilustrativos. Se completó el plan sin ingresar calorías, macros ni peso objetivo. Se comprobó el cambio de meta en el diario.
 - Caddy en red aislada. Las rutas ajenas permanecen en el sitio principal. Alta, sesión, cierre y acceso por HTTPS, migraciones, rollback y recuperación local comprobados.
 
 ## Pendiente en destino
 
-Validar en iPhone físico la instalación, la cámara, los recordatorios y el atajo. Confirmar confianza del origen compartido, habilitar proveedor con credenciales privadas nuevas y límite externo, configurar contacto OFF, administrador, destinatario del respaldo y publicación. No se ha intervenido la VPS. Sin DATABASE_URL en desarrollo se usa una demo en memoria. No utilizar datos privados en ella.
+Validar en iPhone y Android físicos la instalación, la cámara, los recordatorios y la vuelta desde WhatsApp. Probar el atajo en iOS. Confirmar las condiciones de pago, renovación y baja antes de ofrecer el acceso mensual. Confirmar confianza del origen compartido, habilitar proveedor con credenciales privadas nuevas y límite externo, configurar contacto OFF, administrador, destinatario del respaldo y publicación. No se ha intervenido la VPS. En desarrollo sin configuración de identidad, la demo en memoria se abre con `/lajjokalories/?demo=1`. No utilizar datos privados en ella.

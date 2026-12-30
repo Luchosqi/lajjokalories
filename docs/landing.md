@@ -1,6 +1,8 @@
 # LajjoKalories · De la foto al diario
 
-**Propuesta de diseño y plan de entrega.** Pendientes de implementación y auditoría. La landing presenta el servicio a quien llega por primera vez. Quien ya tiene una sesión abierta entra directo al diario.
+**Implementada y probada localmente.** La landing presenta el servicio a quien llega por primera vez. Quien ya tiene una sesión abierta entra directo al diario. La [auditoría inicial](auditoria-ui-ux.md) documenta los cambios y los límites de la verificación. El guion que sigue conserva la propuesta de diseño.
+
+La versión implementada abre con «Tus calorías, en una foto». La pregunta sobre la palta introduce la demo. En escritorio el plato sigue el scroll y se reduce al ver el diario de ejemplo. En el teléfono se muestra la porción junto al selector. Las imágenes son ilustraciones fotorrealistas generadas para la app.
 
 **Plataformas.** La app completa y su página pública deben funcionar en el navegador de un computador, iPhone y Android sin instalar nada. La instalación como PWA es opcional. Con la misma cuenta se debe poder registrar una comida en el teléfono y consultarla desde el computador. Si el equipo carece de cámara, ofrecer carga de archivo y entrada manual.
 
@@ -69,7 +71,7 @@ Antes de publicar, acordar con Luis cómo se cobra, renueva y cancela el acceso.
 | `/lajjokalories/` con sesión, incluida la PWA | Diario sin pasar por la promoción ni cargar sus fotos. Mantener inicio y alcance del [manifest](../src/app/manifest.ts). |
 | `/lajjokalories/acceso` | Reutilizar [Account](../src/app/account.tsx) para ingreso y activación. Tras autenticar, ir a la raíz. Si ya hay sesión, abrir el diario directamente. |
 | `/lajjokalories/admin` y API | Conservar autorización, aislamiento por cuenta y rutas. No incluir datos privados en la respuesta pública ni en caché compartida. |
-| Desarrollo sin base de datos | Preservar el diario de demostración actual. Probar el recorrido público con configuración local de pruebas y una sesión cerrada. |
+| Desarrollo sin base de datos | La portada se abre en la raíz. El diario en memoria está en `/lajjokalories/?demo=1` y se enlaza desde el acceso. |
 
 Mantener el [prefijo de la app](../src/paths.ts) en enlaces, imágenes y redirecciones, sin subdominios. Separar el contenido público del componente interactivo y aislar sus estilos del diario. Probar sesión vencida, cierre y regreso desde WhatsApp. Un fallo del servicio debe ofrecer recuperación sin exponer el diario.
 
@@ -84,7 +86,7 @@ Trabajar por etapa en ramas cortas con commits convencionales. En el equipo loca
 
 ## Auditoría UI/UX con Impeccable
 
-**Rol encargado para la próxima fase** · Especialista sénior en UI/UX, accesibilidad y diseño de interacción móvil. Revisar la landing como una persona nueva que desconoce las calorías y la app como alguien que registra una comida con una mano. La auditoría aún no se ha ejecutado.
+**Rol** · Especialista sénior en UI/UX, accesibilidad y diseño de interacción móvil. Revisar la landing como una persona nueva que desconoce las calorías y la app como alguien que registra una comida con una mano. La matriz detalla el alcance previsto, incluidas las pruebas físicas todavía pendientes.
 
 | Superficie | Tarea de aceptación |
 | --- | --- |

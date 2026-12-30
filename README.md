@@ -2,6 +2,8 @@
 
 Diario de alimentación y peso en español para móvil. Desarrollo local con Node 22.21 y npm. Ejecutar `npm ci`, `npm run dev` y abrir http://localhost:3000/lajjokalories/. Validar con `npm test`, `npm run typecheck` y `npm run build`. Actualizar el mapa local con `npm run graph` tras instalar graphifyy.
 
+La raíz muestra la [portada](docs/landing.md) a los visitantes y el diario a las cuentas con sesión. El ingreso y la activación están en `/lajjokalories/acceso`. Para probar el diario sin cuenta en desarrollo sin configuración de identidad, abrir http://localhost:3000/lajjokalories/?demo=1 y usar solo datos ficticios. Esta opción está deshabilitada en producción.
+
 ## Desarrollo con poca memoria
 
 En Linux con systemd de usuario y cgroups v2, usar `npm run build:light` para limitar la compilación a 1500 MiB y 120 % de un núcleo, sin swap para ese proceso. Next genera páginas con un solo trabajador. Las pruebas se ejecutan de un archivo a la vez. En el equipo local, ejecutar cada tarea por separado y evitar varios agentes o instalaciones simultáneas. Para regenerar el grafo con un solo proceso, usar `GRAPHIFY_MAX_WORKERS=1 npm run graph`.
@@ -13,7 +15,7 @@ Monolito modular. El navegador presenta y confirma borradores. Los adaptadores H
 - Identidad gestiona sesiones y altas por invitación. Cada consulta o mutación de registros debe filtrar por titular incluso si recibe un identificador válido.
 - Diario guarda fecha civil del usuario, porción, energía y macros confirmados. Mantener el valor histórico cuando cambie un alimento. El peso se registra aparte.
 - Visión recibe solo una imagen normalizada con consentimiento. Reservar cuota antes de llamar al proveedor, imponer plazo y validar su respuesta como entrada externa. Las preguntas no escriben en el diario.
-- Importación futura de Apple Salud con selección local de campos, límites de tamaño y deduplicación por titular y origen.
+- [Importación de pesos](docs/imports.md) desde Apple Salud o CSV con selección local de campos, límites de tamaño y deduplicación por titular y origen.
 
 ## Entrega
 
