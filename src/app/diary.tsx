@@ -162,7 +162,7 @@ export default function Diary({
             onClick={() =>
               save(async () => {
                 await request("/api/auth/sign-out", {});
-                location.reload();
+                location.replace(appPath("/"));
               })
             }
           >

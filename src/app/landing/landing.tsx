@@ -65,7 +65,8 @@ const questions = [
   ],
 ];
 
-export function Landing() {
+export function Landing({ signedIn }: { signedIn: boolean }) {
+  const destination = appPath(signedIn ? "/diario" : "/acceso");
   const closed = privateBeta();
   return (
     <main className={s.page} id="inicio">
@@ -79,8 +80,9 @@ export function Landing() {
           <a href="#progreso">Tu progreso</a>
           <a href="#precio">Precio</a>
         </nav>
-        <a className={s.login} href={appPath("/acceso")}>
-          Ingresar <ArrowUpRight size={18} aria-hidden="true" />
+        <a className={s.login} href={destination}>
+          {signedIn ? "Mi diario" : "Ingresar"}{" "}
+          <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </header>
       <BreakfastStory>
@@ -179,8 +181,12 @@ export function Landing() {
           <Flame aria-hidden="true" />
           LajjoKalories
         </a>
-        <a href={appPath("/acceso")}>
-          {closed ? "Ya tengo una cuenta" : "Ya tengo una invitación"}{" "}
+        <a href={destination}>
+          {signedIn
+            ? "Mi diario"
+            : closed
+              ? "Ya tengo una cuenta"
+              : "Ya tengo una invitación"}{" "}
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <a href="/">Volver a LajjoLab</a>

@@ -17,7 +17,7 @@ export default async function Admin() {
     notFound();
   return (
     <main>
-      <a href={appPath("/")}>← Volver al diario</a>
+      <a href={appPath("/diario")}>← Volver al diario</a>
       <h1>Administración</h1>
       <div className="grid">
         {privateBeta() ? (

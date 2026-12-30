@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "LajjoKalories",
     short_name: "Kalories",
     lang: "es-CL",
-    start_url: appPath("/"),
+    start_url: appPath("/diario"),
     scope: appPath("/"),
     display: "standalone",
     theme_color: "#101210",

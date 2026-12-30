@@ -37,26 +37,17 @@ export function Account({
           <Flame aria-hidden="true" />
           LajjoKalories
         </strong>
-        {closed ? (
-          <a
-            href={appPath("/presentacion")}
-            style={{ color: "inherit", paddingBlock: 12 }}
-          >
-            Ver presentación
-          </a>
-        ) : (
-          <a
-            href={appPath("/")}
-            style={{
-              color: "inherit",
-              display: "inline-flex",
-              alignItems: "center",
-              minHeight: 44,
-            }}
-          >
-            ← Volver a la portada
-          </a>
-        )}
+        <a
+          href={appPath("/")}
+          style={{
+            color: "inherit",
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: 44,
+          }}
+        >
+          ← Volver a la portada
+        </a>
       </header>
       <h1>{signup ? "Activa tu invitación" : "Inicia sesión"}</h1>
       {status === "unavailable" ? (
@@ -82,7 +73,7 @@ export function Account({
                 "/api/auth/" + (signup ? "sign-up" : "sign-in") + "/email",
                 data,
               );
-              location.replace(appPath("/"));
+              location.replace(appPath("/diario"));
             } catch {
               setError(true);
               setBusy(false);
@@ -96,7 +87,7 @@ export function Account({
                 Puedes probar el diario sin crear una cuenta.
               </p>
               <a
-                href={appPath("/?demo=1")}
+                href={appPath("/diario?demo=1")}
                 style={actionLink}
                 className="primary"
               >
