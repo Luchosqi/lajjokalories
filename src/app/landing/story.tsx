@@ -162,8 +162,8 @@ export function BreakfastStory({ children }: { children: ReactNode }) {
           )}
         </div>
         <p>
-          Prueba con esta tostada. Cambia la porción y mira cómo se ajusta la
-          estimación.
+          La foto da una primera estimación. ¿Fue un cuarto de palta o media?
+          Elige una cantidad y mira cuánto cambia el desayuno.
         </p>
         {ready && (
           <div

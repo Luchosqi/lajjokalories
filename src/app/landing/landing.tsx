@@ -1,7 +1,17 @@
-import { ArrowDown, ArrowUpRight, Flame, Plus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Flame,
+  Plus,
+  Search,
+  Moon,
+  Activity,
+  Utensils,
+} from "lucide-react";
 import { appPath } from "@/paths";
 import { privateBeta } from "@/server/identity/beta";
 import { BreakfastStory, CopyNumber } from "./story";
+import { Catalog } from "../catalog";
 import s from "./landing.module.css";
 
 const price = "$2.000 CLP al mes";
@@ -45,7 +55,11 @@ function Contact() {
 const questions = [
   [
     "¿Tengo que saber de nutrición?",
-    "Solo necesitas elegir tu objetivo y contar cómo es tu rutina. La app estima una meta diaria. Puedes revisarla sin calcular calorías, proteínas, grasas ni carbohidratos.",
+    "Elige si quieres perder grasa o mantener tu peso. Con tus datos y tu rutina, la app estima cuántas calorías necesitas para mantener tu peso y te propone una meta según tu objetivo.",
+  ],
+  [
+    "¿De dónde salen las calorías del buscador?",
+    "Los alimentos básicos usan datos del USDA. Las marcas vienen de Open Food Facts, un catálogo que mantienen sus colaboradores. Compara las cifras con el envase. Si cambió la receta, puedes anotar los valores de la etiqueta.",
   ],
   [
     "¿Qué pasa si la IA se equivoca?",
@@ -53,7 +67,7 @@ const questions = [
   ],
   [
     "¿Cuántos análisis puedo hacer?",
-    "Puedes hacer hasta 10 intentos al día, sujetos al saldo compartido del servicio de IA. Si se agota, puedes seguir registrando las comidas manualmente.",
+    "Puedes hacer hasta 10 intentos al día, sujetos al saldo compartido del servicio de IA. Si se agota, el buscador y el registro a mano siguen disponibles.",
   ],
   [
     "¿Puedo usar mi reloj o importar mis pesos?",
@@ -77,7 +91,8 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
         </a>
         <nav aria-label="Secciones">
           <a href="#ejemplo">Cómo funciona</a>
-          <a href="#progreso">Tu progreso</a>
+          <a href="#buscar">Buscador</a>
+          <a href="#progreso">Progreso</a>
           <a href="#precio">Precio</a>
         </nav>
         <a className={s.login} href={destination}>
@@ -88,42 +103,106 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
       <BreakfastStory>
         <div className={s.intro}>
           <h1>
-            Tus calorías,
+            ¿Qué comiste
             <br />
-            <em>en una foto.</em>
+            <em>hoy?</em>
           </h1>
           <p>
-            Sácale una foto a tu comida. La IA estima las calorías y tú ajustas
-            la porción antes de guardarla en tu diario.
+            Sácale una foto al plato o busca lo que comiste por nombre. Elige la
+            porción y mira cuántas calorías te quedan para el resto del día.
           </p>
           <div className={s.offer}>
-            <Contact />
+            <a className={s.contact} href="#buscar">
+              <Search size={20} aria-hidden="true" />
+              Probar el buscador
+            </a>
             <span>
               <strong>$2.000</strong> CLP al mes
               <span>{closed ? "Beta privada" : "Por invitación"}</span>
             </span>
           </div>
-          <small>
-            Se abrirá un mensaje para Luis. Tú decides si lo envías.
-          </small>
           <a className={s.jump} href="#ejemplo">
             <ArrowDown size={18} aria-hidden="true" />
-            Prueba con este desayuno
+            Ajustar la palta de la tostada
           </a>
         </div>
       </BreakfastStory>
+      <section className={s.progress + " " + s.finder} id="buscar">
+        <div>
+          <h2>
+            Busca el yogur <em>que compras siempre.</em>
+          </h2>
+          <p>
+            Escribe la marca o los números del código de barras. Elige el
+            producto y cambia la cantidad para ver cuánto aporta.
+          </p>
+          <p>
+            Cuando lo agregues a tu diario, márcalo con la estrella. La próxima
+            vez te aparecerá en favoritos.
+          </p>
+        </div>
+        <div className={s.lookup}>
+          <div className={s.caption}>
+            Prueba el catálogo <span>Sin cuenta</span>
+          </div>
+          <Catalog preview />
+        </div>
+      </section>
+      <section className={s.progress + " " + s.day}>
+        <div>
+          <h2>
+            ¿Cuánto me queda <em>para la once?</em>
+          </h2>
+          <p>
+            En este ejemplo, la meta es de 1.900 kcal. Si llevas 1.350 entre
+            desayuno y almuerzo, te quedan 550 para la once o la cena.
+          </p>
+          <p>
+            El reloj marca 320 kcal de actividad. Las ves aparte porque tu meta
+            ya considera tu rutina.
+          </p>
+        </div>
+        <div className={s.report}>
+          <h3>
+            Mi diario <span>Ejemplo</span>
+          </h3>
+          <div className={s.balance}>
+            <div>
+              <strong>550</strong>kcal restantes
+            </div>
+          </div>
+          <dl>
+            <dt>
+              <Utensils />
+              Desayuno
+            </dt>
+            <dd>450 kcal</dd>
+            <dt>
+              <Utensils />
+              Almuerzo
+            </dt>
+            <dd>900 kcal</dd>
+            <dt>
+              <Activity />
+              Actividad del reloj
+            </dt>
+            <dd>320 kcal</dd>
+          </dl>
+        </div>
+      </section>
       <section id="progreso" className={s.progress}>
         <div>
           <h2>
-            Una meta que <em>entiendes.</em>
+            El jueves, <em>2.080 kcal.</em>
           </h2>
           <p>
-            ¿Quieres perder grasa o mantener tu peso? Cuéntanos cómo es tu
-            semana y te proponemos cuánto comer. No tienes que calcular nada.
+            Fue el día que más comiste. Aun así, el promedio semanal quedó en
+            1.850 kcal al día, un poco por debajo de la meta.
           </p>
           <p>
-            El mantenimiento estima lo que gastas en un día habitual. Tu meta es
-            lo que buscas comer. La actividad del reloj se muestra aparte.
+            Puedes comparar tu peso y cintura con la semana anterior y revisar
+            cuánto dormiste. Si ya guardas tus pesajes en Apple Salud, puedes
+            importarlos.
           </p>
         </div>
         <div className={s.report}>
@@ -139,19 +218,25 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
               </div>
             ))}
           </div>
-          <p>Promedio de {average} kcal al día · Meta de 1900 kcal</p>
+          <p>
+            Promedio de {average.toLocaleString("es-CL")} kcal al día · Meta de
+            1.900 kcal
+          </p>
           <dl>
             <dt>Peso promedio</dt>
             <dd>72,4 kg</dd>
             <dt>Cintura</dt>
             <dd>84 cm</dd>
-            <dt>Sueño promedio</dt>
+            <dt>
+              <Moon />
+              Sueño promedio
+            </dt>
             <dd>7 h 30 min</dd>
           </dl>
         </div>
       </section>
       <section className={s.faq}>
-        <h2>¿Tienes dudas?</h2>
+        <h2>Antes de empezar</h2>
         <div>
           {questions.map(([title, answer]) => (
             <details key={title}>
@@ -170,7 +255,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
         </h2>
         <p>
           {closed
-            ? "Por ahora, la beta está cerrada. Escríbele a Luis Jaramillo Olate si quieres saber cuándo se abren nuevos cupos."
+            ? "La beta está cerrada. Escríbele a Luis Jaramillo Olate para que te avise cuando haya cupos."
             : "El acceso es por invitación. Escríbele a Luis Jaramillo Olate para coordinar el pago y recibir tu código."}
         </p>
         <Contact />

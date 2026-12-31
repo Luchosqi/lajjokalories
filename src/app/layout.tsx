@@ -7,7 +7,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: "Kalories", statusBarStyle: "default" },
   title: "LajjoKalories · Diario de alimentación y peso",
   description:
-    "Estima calorías con una foto, ajusta tu porción y sigue tus metas desde tu teléfono o computador.",
+    "Busca alimentos y marcas en Chile o estima las calorías con una foto. Prueba cuánto cambia tu desayuno según la porción.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

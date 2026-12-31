@@ -47,9 +47,11 @@ docker run --rm --network "$PROXY_NETWORK" -v "$tmp/root.crt:/tmp/root.crt:ro" \
     const page = await fetch(base);
     const html = await page.text();
     if (!page.ok || page.url !== base || !html.includes("/lajjokalories/_next/") || !html.includes("/lajjokalories/manifest.webmanifest")) throw Error("Página o recursos incorrectos "+page.status);
+    const products=await (await fetch(base+"catalog/chile.json")).json();
+    if(products.length<8000||!html.includes("Probar el buscador"))throw Error("Catálogo público incompleto");
     const manifest=await (await fetch(base+"manifest.webmanifest")).json()
     if(manifest.scope!=="/lajjokalories/"||manifest.start_url!==manifest.scope+"diario")throw Error("Ámbito de instalación incorrecto");
-    if(!html.includes("Tus calorías,")||!html.includes("Ingresar"))throw Error("Portada pública");
+    if(!html.includes("¿Qué comiste")||!html.includes("Ingresar"))throw Error("Portada pública");
     for (const [from,to] of [["presentacion",""],["diario","acceso"]]) {
       const response=await fetch(base+from);
       if(!response.ok||response.url!==base+to)throw Error("Ruta pública incorrecta "+from);
@@ -86,9 +88,14 @@ docker compose exec -T app node invite.cjs sample@example.invalid | docker run -
     const cookie=header.split(";")[0];
     const diary=()=>fetch(base+"meals?date=2026-01-01",{headers:{cookie}});
     if(!(await diary()).ok)throw Error("Sesión");
+    const [code,name,brand,kcal,protein,carbs,fat]=productsForTest(await (await fetch(new URL("../catalog/chile.json",base))).json());
+    function productsForTest(rows){return rows.find(r=>r[0]==="7802900392055")}
+    const entry={date:"2026-01-01",time:"13:30",name:name+" · "+brand+" · 100 g",kcal,protein,carbs,fat};
+    const write=await fetch(base+"meals",{method:"POST",headers:{Origin:"https://example.invalid","Content-Type":"application/json",cookie},body:JSON.stringify(entry)});
+    if(!write.ok||!(await (await diary()).json()).some(m=>m.name===entry.name&&m.kcal===kcal))throw Error("Registro de catálogo");
     const root=new URL("../",base);
     const landing=await (await fetch(root,{headers:{cookie}})).text();
-    if(!landing.includes("Tus calorías,")||!landing.includes("Mi diario")||landing.includes("Cerrar sesión"))throw Error("Portada con sesión");
+    if(!landing.includes("¿Qué comiste")||!landing.includes("Mi diario")||landing.includes("Cerrar sesión"))throw Error("Portada con sesión");
     const access=await fetch(new URL("acceso",root),{headers:{cookie}});
     if(access.url!==root.href+"diario"||!(await access.text()).includes("Cerrar sesión"))throw Error("Ingreso al diario");
     await post("sign-out",{},cookie);
