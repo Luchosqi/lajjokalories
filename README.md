@@ -4,6 +4,8 @@ Diario de alimentación y peso en español para móvil. Desarrollo local con Nod
 
 La [portada](docs/landing.md) está en `/lajjokalories/` con o sin sesión. «Ingresar» abre `/lajjokalories/acceso` y el diario privado está en `/lajjokalories/diario`. En beta privada el registro está cerrado. Para probar el diario sin cuenta en desarrollo sin configuración de identidad, abrir http://localhost:3000/lajjokalories/diario?demo=1 y usar solo datos ficticios. Esta opción está deshabilitada en producción.
 
+[Probar el buscador](https://lajjolab.com/lajjokalories/#buscar) · [Datos y licencia del catálogo](docs/product.md) · [Revisión de la portada](docs/revision-portada.md)
+
 ## Desarrollo con poca memoria
 
 En Linux con systemd de usuario y cgroups v2, usar `npm run build:light` para limitar la compilación a 1500 MiB y 120 % de un núcleo, sin swap para ese proceso. Next genera páginas con un solo trabajador. Las pruebas se ejecutan de un archivo a la vez. En el equipo local, ejecutar cada tarea por separado y evitar varios agentes o instalaciones simultáneas. Para regenerar el grafo con un solo proceso, usar `GRAPHIFY_MAX_WORKERS=1 npm run graph`.

@@ -2,6 +2,8 @@
 
 ## Integrado en main
 
+- El [buscador](product.md) incluye 8.767 productos envasados y 102 alimentos básicos. El diario permite elegir porción y guardar. La [portada](revision-portada.md) incluye una prueba sin cuenta, el saldo diario y el promedio semanal.
+
 - Ruta fija /lajjokalories/ bajo lajjolab.com, PWA, [cuentas por invitación](identity.md), [administración y exportación](management.md).
 - Perfil en tres pasos. El usuario elige su objetivo, describe su rutina y confirma la propuesta sin ingresar calorías ni macros. Peso objetivo opcional. Las preferencias de cálculo se guardan junto al perfil. El reparto 20/50/30 y el ejemplo de reducción del 10 % son aproximaciones configurables, no una prescripción.
 - [Diario y pesos](records.md), [agua y favoritos](tracking.md), [recetas](recipes.md), [códigos de barras](product.md), [análisis de fotos](vision.md) y [cuotas](quota.md). La IA propone un borrador que se confirma antes de guardar. Incluye descripción por teclado o dictado del dispositivo, lectura de etiquetas y ajuste de porciones.
@@ -19,7 +21,7 @@ Se verificaron las nueve migraciones y la restauración de un respaldo cifrado c
 
 ## Evidencia local
 
-- 61 pruebas en serie con PostgreSQL 17 desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
+- 66 pruebas en serie con PostgreSQL 16 desechable, sin omisiones. Pruebas de visión y productos con proveedor simulado.
 - [Revisión UI/UX con Impeccable](auditoria-ui-ux.md). Portada en escritorio y móvil emulado, alta con invitación, plan, registro de una comida, persistencia y cierre de sesión con una cuenta de prueba.
 - Compilación local con un solo proceso de generación de Next.js y límite de memoria de 1500 MiB. La ruta de administración se resuelve por solicitud.
 - Chrome a 414 × 896 con datos ilustrativos. Se completó el plan sin ingresar calorías, macros ni peso objetivo. Se comprobó el cambio de meta en el diario.
@@ -27,4 +29,4 @@ Se verificaron las nueve migraciones y la restauración de un respaldo cifrado c
 
 ## Pendiente en destino
 
-Validar en iPhone y Android físicos la instalación, la cámara y los recordatorios. Probar el atajo en iOS. Revisar preferencias de retención del proveedor antes de usar fotos personales. Falta un correo operativo para Open Food Facts. Antes de admitir clientes, revisar la seguridad del origen compartido, las credenciales, la vuelta desde WhatsApp y las condiciones de pago, renovación y baja. En desarrollo sin configuración de identidad, la demo en memoria se abre con `/lajjokalories/diario?demo=1`. No utilizar datos privados en ella.
+Validar en iPhone y Android físicos la instalación, la cámara y los recordatorios. Probar el atajo en iOS. Revisar preferencias de retención del proveedor antes de usar fotos personales. Antes de admitir clientes, revisar la seguridad del origen compartido, las credenciales, la vuelta desde WhatsApp y las condiciones de pago, renovación y baja. En desarrollo sin configuración de identidad, la demo en memoria se abre con `/lajjokalories/diario?demo=1`. No utilizar datos privados en ella.

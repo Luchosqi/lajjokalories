@@ -2,7 +2,7 @@
 
 **Publicada en [LajjoKalories](https://lajjolab.com/lajjokalories/).** La portada presenta el servicio e incluye «Ingresar» o «Mi diario», según la sesión. El enlace anterior `/lajjokalories/presentacion` redirige a la portada. La [auditoría inicial](auditoria-ui-ux.md) documenta los cambios y los límites de la verificación. El guion que sigue conserva la propuesta de diseño.
 
-La versión implementada abre con «Tus calorías, en una foto». La pregunta sobre la palta introduce la demo. En escritorio el plato sigue el scroll y se reduce al ver el diario de ejemplo. En el teléfono se muestra la porción junto al selector. Las imágenes son ilustraciones fotorrealistas generadas para la app.
+La versión implementada abre con «¿Qué comiste hoy?» y permite [probar el catálogo](https://lajjolab.com/lajjokalories/#buscar) sin cuenta. La [revisión de la portada y el diario](revision-portada.md) recoge las decisiones de texto, diseño y pruebas. La pregunta sobre la palta introduce la demo. En escritorio el plato sigue el scroll y se reduce al ver el diario de ejemplo. En el teléfono se muestra la porción junto al selector. Las imágenes son ilustraciones fotorrealistas generadas para la app.
 
 **Plataformas.** La app completa y su página pública deben funcionar en el navegador de un computador, iPhone y Android sin instalar nada. La instalación como PWA es opcional. Con la misma cuenta se debe poder registrar una comida en el teléfono y consultarla desde el computador. Si el equipo carece de cámara, ofrecer carga de archivo y entrada manual.
 
