@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { productPortion, type Product } from "@/domain/product";
+import { getCatalog, Portion } from "./catalog";
+import type { Item } from "@/domain/catalog";
+import { type Product } from "@/domain/product";
 import { adjust, type Estimate, type Nutrition } from "@/domain/estimate";
 import { request } from "./account";
 import type { Favorite } from "./tracking";
@@ -13,23 +15,36 @@ type Recipe = {
   perServing: Nutrition;
 };
 export function Foods({
+  view,
+  demo,
+  save,
+  initialTime,
+  saving,
+  saveError,
   accept,
   favorites,
 }: {
+  view: "foods" | "recipes";
+  demo: boolean;
+  save: (v: Estimate, hour: string) => void;
+  initialTime: string;
+  saving: boolean;
+  saveError: string;
   accept: (v: Estimate) => void;
   favorites: Favorite[];
 }) {
-  const [product, found] = useState<Product>();
+  const [product, found] = useState<Item>();
   const [code, setCode] = useState("");
   const [recipes, load] = useState<Recipe[]>([]);
-  const [grams, change] = useState("100");
+  const [time, when] = useState(initialTime);
   const [busy, wait] = useState(false);
   const [error, notify] = useState("");
   useEffect(() => {
+    if (view !== "recipes") return;
     request<Recipe[]>("/api/recipes")
       .then(load)
       .catch(() => notify("No se pudieron cargar las recetas."));
-  }, []);
+  }, [view]);
   async function run(job: () => Promise<void>, message: string) {
     wait(true);
     notify("");
@@ -41,112 +56,119 @@ export function Foods({
       wait(false);
     }
   }
-  const portion =
-    product && Number(grams) > 0 && Number(grams) <= 5000
-      ? adjust(
-          { ...productPortion(product, Number(grams)), portion: grams + " g" },
-          [],
-        )
-      : null;
-  return (
-    <section className="foods">
-      <h3>Buscar por código de barras</h3>
-      <label>
-        Fotografiar el código
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          disabled={busy}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (!file) return;
-            found(undefined);
-            setCode("");
-            void run(async () => {
-              if (file.size > 15 * 1024 ** 2) throw Error();
-              const { BrowserMultiFormatOneDReader } =
-                await import("@zxing/browser");
-              const url = URL.createObjectURL(file);
-              try {
-                const value = (
-                  await new BrowserMultiFormatOneDReader().decodeFromImageUrl(
-                    url,
-                  )
-                ).getText();
-                if (!/^([0-9]{8}|[0-9]{12,14})$/.test(value)) throw Error();
-                setCode(value);
-              } finally {
-                URL.revokeObjectURL(url);
-              }
-            }, "No se leyó el código. Escribe los dígitos bajo las barras.");
-          }}
-        />
-      </label>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          found(undefined);
-          void run(
-            async () =>
-              found(
-                await request<Product>(
-                  "/api/products?barcode=" + encodeURIComponent(code),
-                ),
-              ),
-            "Producto no disponible. Revisa el código o usa el registro manual.",
-          );
+  async function lookup(id: string) {
+    const rows = await getCatalog().catch(() => []);
+    const local = rows.find((r) => r.item.barcode === id);
+    if (local) return found(local.item);
+    if (demo) throw Error();
+    const remote = await request<Product>(
+      "/api/products?barcode=" + encodeURIComponent(id),
+    );
+    found({ ...remote, grams: 100, unit: "g" });
+  }
+  const unavailable =
+    "No encontramos ese producto. Revisa los dígitos o prueba con la foto de la etiqueta.";
+  if (product)
+    return (
+      <Portion
+        item={product}
+        onBack={() => found(undefined)}
+        save={(v) => {
+          if (time) save(v, time);
         }}
-      >
-        <label>
-          Código del envase
-          <input
-            value={code}
-            onChange={(e) => {
-              found(undefined);
-              setCode(e.target.value);
-            }}
-            pattern="([0-9]{8}|[0-9]{12,14})"
-            required
-            inputMode="numeric"
-          />
-        </label>
-        <button className="primary" disabled={busy}>
-          Consultar en Open Food Facts
-        </button>
-      </form>
-      {product && (
-        <>
-          <h3>{product.name}</h3>
+        validTime={!!time}
+        busy={saving}
+        error={!time ? "Elige la hora de la comida." : saveError}
+        time={
           <label>
-            ¿Cuántos gramos comiste?
+            Hora
             <input
-              type="number"
-              step="any"
-              min="0"
-              max="5000"
-              value={grams}
-              onChange={(e) => change(e.target.value)}
+              type="time"
+              value={time}
+              required
+              onChange={(e) => when(e.target.value)}
             />
           </label>
-          <p>Para líquidos, revisa si la etiqueta usa 100 ml.</p>
-          <a
-            href={"https://world.openfoodfacts.org/product/" + product.barcode}
-          >
-            Open Food Facts
-          </a>{" "}
-          ·{" "}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
-          {portion && (
-            <button className="primary" onClick={() => accept(portion)}>
-              Revisar · {portion.kcal} kcal
-            </button>
-          )}
-        </>
-      )}
+        }
+      />
+    );
+  if (view === "foods")
+    return (
+      <section className="foods">
+        <label>
+          Fotografiar el código
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              found(undefined);
+              setCode("");
+              void run(async () => {
+                if (file.size > 15 * 1024 ** 2) throw Error();
+                const { BrowserMultiFormatOneDReader } =
+                  await import("@zxing/browser");
+                const url = URL.createObjectURL(file);
+                try {
+                  const value = (
+                    await new BrowserMultiFormatOneDReader().decodeFromImageUrl(
+                      url,
+                    )
+                  ).getText();
+                  if (!/^([0-9]{8}|[0-9]{12,14})$/.test(value)) throw Error();
+                  setCode(value);
+                  try {
+                    await lookup(value);
+                  } catch {
+                    notify(unavailable);
+                  }
+                } finally {
+                  URL.revokeObjectURL(url);
+                }
+              }, "No se leyó el código. Escribe los dígitos bajo las barras.");
+            }}
+          />
+        </label>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            found(undefined);
+            void run(() => lookup(code), unavailable);
+          }}
+        >
+          <label>
+            Código del envase
+            <input
+              disabled={busy}
+              value={code}
+              onChange={(e) => {
+                found(undefined);
+                setCode(e.target.value);
+              }}
+              pattern="([0-9]{8}|[0-9]{12,14})"
+              required
+              inputMode="numeric"
+            />
+          </label>
+          <button className="primary" disabled={busy}>
+            {busy ? "Buscando…" : "Buscar producto"}
+          </button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        <p>
+          {demo
+            ? "La demo busca en el catálogo local."
+            : "Si el producto falta en el catálogo, consultaremos su código en Open Food Facts."}
+        </p>
+      </section>
+    );
+  return (
+    <section className="foods">
       {error && <p role="alert">{error}</p>}
-      <h3>Mis recetas</h3>
       {recipes.map((r) => (
         <article key={r.id}>
           <button

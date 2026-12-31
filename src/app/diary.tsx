@@ -2,7 +2,17 @@
 import { Reminders } from "./reminders";
 import { Foods } from "./foods";
 import { appPath } from "@/paths";
-import { Pencil } from "lucide-react";
+import { Catalog } from "./catalog";
+import {
+  Pencil,
+  Barcode,
+  Camera,
+  Search,
+  MessageSquareText,
+  ArrowLeft,
+  BookOpen,
+  ScanLine,
+} from "lucide-react";
 import { useTracking, UsagePanel } from "./tracking";
 import { Composition } from "./composition";
 import { Week } from "./week";
@@ -22,7 +32,6 @@ import { request } from "./account";
 import { useEffect, useState, useRef } from "react";
 import {
   Flame,
-  Plus,
   ChevronLeft,
   ChevronRight,
   Sunrise,
@@ -136,13 +145,55 @@ export default function Diary({
     }
   }
   const [mode, setMode] = useState<
-    "scan" | "manual" | "foods" | "label" | "text"
-  >("manual");
+    "search" | "scan" | "manual" | "foods" | "recipes" | "label" | "text"
+  >("search");
   const [mealTime, setMealTime] = useState("12:00");
   const [editing, edit] = useState<Meal>();
   const [draft, setDraft] = useState<Estimate>();
   const [version, reset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
+  const [opened, open] = useState(false);
+  function begin(next: typeof mode) {
+    setMode(next);
+    setError("");
+    setMealTime(new Date().toTimeString().slice(0, 5));
+    open(true);
+  }
+  useEffect(() => {
+    if (opened) {
+      const dialog = modal.current!;
+      if (!dialog.open) dialog.showModal();
+      if (mode === "search")
+        dialog
+          .querySelector<HTMLInputElement>('input[type="search"]')
+          ?.focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    }
+  }, [opened, mode]);
+  function saveMeal(
+    { name, kcal, protein, carbs, fat }: Omit<Meal, "id" | "time" | "date">,
+    time: string,
+  ) {
+    const input = { name, kcal, protein, carbs, fat, date: day, time };
+    void save(async () => {
+      const row = demo
+        ? { ...input, id: editing?.id ?? crypto.randomUUID() }
+        : editing
+          ? await request<Meal>("/api/meals?id=" + editing.id, input, "PATCH")
+          : await request<Meal>("/api/meals", input);
+      update(
+        editing
+          ? meals.map((m) => (m.id === row.id ? row : m))
+          : [...meals, row],
+      );
+
+      modal.current?.close();
+    });
+  }
+  function review(value: Estimate) {
+    setDraft(value);
+    setMode("manual");
+  }
   const wellness = useWellness(day, demo);
   const goalKcal = profile?.kcal ?? 2100;
   const { totals, balance, progress, entries } = summary(meals, day, goalKcal);
@@ -311,8 +362,8 @@ export default function Diary({
             })}
           </div>
         </section>
-        <div className="grid">
-          <section className="panel">
+        <div className="grid day-grid">
+          <section className="panel energy-summary">
             {!profile && !demo ? (
               <div className="first-plan">
                 <h2>Empieza con tu objetivo</h2>
@@ -374,8 +425,7 @@ export default function Diary({
               </button>
             )}
             {(profile || demo) && (
-              <details className="macros">
-                <summary>Ver proteínas, carbohidratos y grasas</summary>
+              <div className="macros">
                 {macros.map(([key, title, goal, color]) => (
                   <div className="macro" key={key}>
                     <span>{title}</span>
@@ -389,40 +439,31 @@ export default function Diary({
                     />
                   </div>
                 ))}
-              </details>
+              </div>
             )}
-            <DailyPanel state={wellness} goal={profile?.kcal} key={day} />
-            <div className="water">
-              <Droplets size={19} />
-              <b>{waterMl} ml</b>
-              {[-250, 250].map((delta) => (
-                <button
-                  key={delta}
-                  disabled={busy || tracking.failed || waterMl + delta < 0}
-                  onClick={() =>
-                    save(() =>
-                      commit({
-                        kind: "water",
-                        date: day,
-                        waterMl: waterMl + delta,
-                      }),
-                    )
-                  }
-                >
-                  {delta > 0 ? "+" : ""}
-                  {delta}
-                </button>
-              ))}
-            </div>
           </section>
           <section className="list">
             <div className="title">
               <h2>Comidas</h2>
               <span>{label(day, { day: "numeric", month: "short" })}</span>
             </div>
+            <div className="meal-actions">
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => begin("search")}
+              >
+                <Search size={20} />
+                Buscar comida
+              </button>
+              <button disabled={busy} onClick={() => begin("scan")}>
+                <Camera size={20} />
+                Foto
+              </button>
+            </div>
             {busy && <p role="status">Actualizando…</p>}
             {!busy && !error && entries.length === 0 && (
-              <p>Aún no hay comidas para este día.</p>
+              <p>¿Qué comiste? Busca un alimento o sácale una foto al plato.</p>
             )}
             {entries.map((m) => {
               const Icon =
@@ -447,7 +488,7 @@ export default function Diary({
                         edit(m);
                         setDraft({ ...m, portion: "" });
                         reset((v) => v + 1);
-                        modal.current?.showModal();
+                        begin("manual");
                       }}
                     >
                       <b>{m.name}</b>
@@ -513,217 +554,229 @@ export default function Diary({
                 </article>
               );
             })}
-            <button
-              className="primary"
-              disabled={busy}
-              onClick={() => {
-                setMealTime(new Date().toTimeString().slice(0, 5));
-                reset((v) => v + 1);
-                setMode(demo ? "manual" : "scan");
-                modal.current?.showModal();
-              }}
-            >
-              <Plus /> Registrar comida
-            </button>
-            {demo && (
-              <p>Datos de ejemplo. Los cambios se pierden al recargar.</p>
-            )}
+            {demo && <p>Demo. Los cambios no se guardan.</p>}
+          </section>
+          <section className="panel">
+            {" "}
+            <DailyPanel state={wellness} goal={profile?.kcal} key={day} />
+            <div className="water">
+              <Droplets size={19} />
+              <b>{waterMl} ml</b>
+              {[-250, 250].map((delta) => (
+                <button
+                  key={delta}
+                  disabled={busy || tracking.failed || waterMl + delta < 0}
+                  onClick={() =>
+                    save(() =>
+                      commit({
+                        kind: "water",
+                        date: day,
+                        waterMl: waterMl + delta,
+                      }),
+                    )
+                  }
+                >
+                  {delta > 0 ? "+" : ""}
+                  {delta}
+                </button>
+              ))}
+            </div>
           </section>
         </div>
-      </div>{" "}
+      </div>
       <dialog
+        className="meal-dialog"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
         onClose={() => {
           edit(undefined);
           setDraft(undefined);
-          setMode("manual");
+          setMode("search");
+          open(false);
           reset((v) => v + 1);
         }}
         ref={modal}
-        aria-label="Registrar comida"
+        aria-labelledby="meal-title"
       >
-        <div className="title">
-          <h2>{editing ? "Editar comida" : "Registrar comida"}</h2>
-          <button
-            type="button"
-            aria-label="Cerrar"
-            onClick={() => modal.current?.close()}
-          >
-            <X />
-          </button>
-        </div>
-        <div className="modes capture-tabs">
-          <button
-            aria-pressed={mode === "manual"}
-            onClick={() => setMode("manual")}
-          >
-            Manual
-          </button>
-          <button
-            aria-pressed={mode === "scan"}
-            onClick={() => setMode("scan")}
-          >
-            Foto del plato
-          </button>
-          <button
-            aria-pressed={mode === "text"}
-            onClick={() => setMode("text")}
-          >
-            Texto o dictado
-          </button>
-          <button
-            aria-pressed={mode === "label"}
-            onClick={() => setMode("label")}
-          >
-            Etiqueta
-          </button>
-          {!demo && (
-            <button
-              aria-pressed={mode === "foods"}
-              onClick={() => setMode("foods")}
-            >
-              Productos y recetas
-            </button>
-          )}
-        </div>
-        {mode === "manual" && favorites.length > 0 && (
-          <details>
-            <summary>Mis favoritos ({favorites.length})</summary>
-            {favorites.map((f) => (
-              <article key={f.id}>
-                <button
-                  onClick={() => {
-                    setDraft({ ...f, portion: "Una porción" });
-                    reset((v) => v + 1);
-                  }}
-                >
-                  {f.name} · {f.kcal} kcal
-                </button>
+        {opened && (
+          <>
+            <div className="title">
+              {!editing && mode !== "search" && (
                 <button
                   disabled={busy}
-                  aria-label={"Quitar favorito " + f.name}
-                  onClick={() =>
-                    save(() => commit({ kind: "remove", id: f.id }))
-                  }
+                  aria-label="Volver al buscador"
+                  onClick={() => {
+                    setMode("search");
+                    setError("");
+                    setDraft(undefined);
+                  }}
                 >
-                  <Trash2 size={16} />
+                  <ArrowLeft size={21} />
                 </button>
-              </article>
-            ))}
-          </details>
-        )}
-        {mode === "foods" ? (
-          <Foods
-            favorites={favorites}
-            accept={(v) => {
-              setDraft(v);
-              setMode("manual");
-            }}
-          />
-        ) : mode !== "manual" ? (
-          <Scan
-            key={mode}
-            kind={mode}
-            demo={demo}
-            accept={(value) => {
-              setDraft(value);
-              setMode("manual");
-            }}
-          />
-        ) : (
-          <form
-            key={version}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = e.currentTarget,
-                data = new FormData(form);
-              const name = String(data.get("name")).trim();
-              if (!name) return;
-              const input = {
-                name,
+              )}
+              <h2 id="meal-title">
+                {editing
+                  ? "Editar comida"
+                  : {
+                      search: "Registrar comida",
+                      manual: draft ? "Revisar comida" : "Anotar a mano",
+                      foods: "Código de barras",
+                      recipes: "Mis recetas",
+                      label: "Leer etiqueta",
+                      text: "Texto o dictado",
+                      scan: "Foto del plato",
+                    }[mode]}
+              </h2>
+              <button
+                disabled={busy}
+                type="button"
+                aria-label="Cerrar"
+                onClick={() => modal.current?.close()}
+              >
+                <X />
+              </button>
+            </div>
+            {mode === "search" ? (
+              <Catalog
+                actions={
+                  <div className="quick-actions">
+                    <button onClick={() => setMode("scan")}>
+                      <Camera size={21} />
+                      Foto
+                    </button>
+                    <button onClick={() => setMode("foods")}>
+                      <Barcode size={21} />
+                      Código
+                    </button>
+                    <button onClick={() => setMode("text")}>
+                      <MessageSquareText size={21} />
+                      Texto o voz
+                    </button>
+                  </div>
+                }
+                extras={
+                  <div className="other-actions">
+                    <button onClick={() => setMode("manual")}>
+                      <Pencil size={16} />A mano
+                    </button>
+                    <button onClick={() => setMode("label")}>
+                      <ScanLine size={16} />
+                      Etiqueta
+                    </button>
+                    {!demo && (
+                      <button onClick={() => setMode("recipes")}>
+                        <BookOpen size={16} />
+                        Recetas
+                      </button>
+                    )}
+                  </div>
+                }
+                favorites={favorites}
+                repeat={(f) => review({ ...f, portion: "Una porción" })}
+                remove={(f) => save(() => commit({ kind: "remove", id: f.id }))}
+                save={saveMeal}
+                initialTime={mealTime}
+                busy={busy}
+                error={error}
+              />
+            ) : mode === "foods" || mode === "recipes" ? (
+              <Foods
+                view={mode}
+                demo={demo}
+                favorites={favorites}
+                accept={review}
+                save={saveMeal}
+                initialTime={mealTime}
+                saving={busy}
+                saveError={error}
+              />
+            ) : mode !== "manual" ? (
+              <Scan key={mode} kind={mode} demo={demo} accept={review} />
+            ) : (
+              <form
+                key={version}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget,
+                    data = new FormData(form);
+                  const name = String(data.get("name")).trim();
+                  if (!name) return;
+                  const input = {
+                    name,
 
-                date: day,
-                time: String(data.get("time")),
-                kcal: Number(data.get("kcal")),
-                protein: Number(data.get("protein")),
-                fat: Number(data.get("fat")),
-                carbs: Number(data.get("carbs")),
-              };
-              void save(async () => {
-                const row = demo
-                  ? { ...input, id: editing?.id ?? crypto.randomUUID() }
-                  : editing
-                    ? await request<Meal>(
-                        "/api/meals?id=" + editing.id,
-                        input,
-                        "PATCH",
-                      )
-                    : await request<Meal>("/api/meals", input);
-                update(
-                  editing
-                    ? meals.map((m) => (m.id === row.id ? row : m))
-                    : [...meals, row],
-                );
-                form.reset();
-                modal.current?.close();
-              });
-            }}
-          >
-            {draft?.portion && (
-              <p>{draft.portion} · Revisa la estimación antes de guardar.</p>
+                    date: day,
+                    time: String(data.get("time")),
+                    kcal: Number(data.get("kcal")),
+                    protein: Number(data.get("protein")),
+                    fat: Number(data.get("fat")),
+                    carbs: Number(data.get("carbs")),
+                  };
+                  saveMeal(input, input.time);
+                }}
+              >
+                {draft?.portion && (
+                  <p>
+                    {draft.portion} · Revisa la estimación antes de guardar.
+                  </p>
+                )}
+                <label>
+                  Comida
+                  <input
+                    name="name"
+                    defaultValue={draft?.name}
+                    maxLength={200}
+                    required
+                    pattern=".*\S.*"
+                    placeholder="Ej. Avena con fruta"
+                  />
+                </label>
+                <label>
+                  Hora
+                  <input
+                    name="time"
+                    type="time"
+                    defaultValue={editing?.time ?? mealTime}
+                    required
+                  />
+                </label>
+                <label>
+                  Energía (kcal)
+                  <input
+                    name="kcal"
+                    defaultValue={draft?.kcal}
+                    step="any"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    max="20000"
+                    required
+                  />
+                </label>
+                <details open={!!draft}>
+                  <summary>Proteínas, carbohidratos y grasas</summary>
+                  {macros.map(([key, title]) => (
+                    <label key={key}>
+                      {title} (g)
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.1"
+                        max="5000"
+                        name={key}
+                        defaultValue={draft?.[key] ?? 0}
+                      />
+                    </label>
+                  ))}
+                </details>
+                {error && <p role="alert">{error}</p>}
+                <button disabled={busy} className="primary">
+                  {editing ? "Guardar cambios" : "Agregar al diario"}
+                </button>
+              </form>
             )}
-            <label>
-              Comida
-              <input
-                name="name"
-                defaultValue={draft?.name}
-                maxLength={200}
-                required
-                pattern=".*\S.*"
-                placeholder="Ej. Avena con fruta"
-              />
-            </label>
-            <label>
-              Hora
-              <input
-                name="time"
-                type="time"
-                defaultValue={editing?.time ?? mealTime}
-                required
-              />
-            </label>
-            <label>
-              Energía (kcal)
-              <input
-                name="kcal"
-                defaultValue={draft?.kcal}
-                step="any"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="20000"
-                required
-              />
-            </label>
-            {macros.map(([key, title]) => (
-              <label key={key}>
-                {title} (g)
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="0.1"
-                  max="5000"
-                  name={key}
-                  defaultValue={draft?.[key] ?? 0}
-                  required
-                />
-              </label>
-            ))}
-            {error && <p role="alert">{error}</p>}
-            <button disabled={busy} className="primary">
-              {editing ? "Guardar cambios" : "Agregar al diario"}
-            </button>
-          </form>
+          </>
         )}
       </dialog>
     </main>
