@@ -160,3 +160,25 @@ test("pausa tras 429 y cancela al vencer el plazo", async () => {
   });
   assert.equal((await slow(request())).status, 504);
 });
+
+test("sin correo configurado se identifica el proyecto sin enviar datos de la cuenta", async () => {
+  const previous = process.env.OFF_CONTACT_EMAIL;
+  try {
+    delete process.env.OFF_CONTACT_EMAIL;
+    const get = productHandler(auth, {
+      fetcher: async (_, init) => {
+        const headers = new Headers(init?.headers);
+        assert.equal(
+          headers.get("User-Agent"),
+          "LajjoKalories/0.1.0 (https://github.com/Luchosqi/lajjokalories)",
+        );
+        assert.equal(headers.has("cookie"), false);
+        return success();
+      },
+    });
+    assert.equal((await get(request())).status, 200);
+  } finally {
+    if (previous === undefined) delete process.env.OFF_CONTACT_EMAIL;
+    else process.env.OFF_CONTACT_EMAIL = previous;
+  }
+});

@@ -10,6 +10,7 @@ const envelope = z.object({
   status: z.union([z.literal(0), z.literal(1)]),
   product: z.unknown().optional(),
 });
+const projectContact = "https://github.com/Luchosqi/lajjokalories";
 const minute = 60_000;
 
 async function readBody(response: Response) {
@@ -43,7 +44,7 @@ export function productHandler(
   {
     fetcher = fetch,
     now = Date.now,
-    contact = process.env.OFF_CONTACT_EMAIL,
+    contact = process.env.OFF_CONTACT_EMAIL || projectContact,
     timeout = 5000,
   } = {},
 ) {
@@ -53,8 +54,8 @@ export function productHandler(
   let pausedUntil = 0;
 
   async function lookup(code: string) {
-    const email = z.email().safeParse(contact);
-    if (!email.success) throw new HttpError(503);
+    if (contact !== projectContact && !z.email().safeParse(contact).success)
+      throw new HttpError(503);
     const start = now();
     while (starts.length && starts[0] <= start - minute) starts.shift();
     if (start < pausedUntil || starts.length >= 15) throw new HttpError(429);
@@ -73,7 +74,7 @@ export function productHandler(
         cache: "no-store",
         redirect: "error",
         headers: {
-          "User-Agent": `LajjoKalories/0.1.0 (${email.data})`,
+          "User-Agent": `LajjoKalories/0.1.0 (${contact})`,
           Accept: "application/json",
         },
       });

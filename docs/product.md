@@ -1,6 +1,32 @@
-# Productos por código de barras
+# Cómo funciona el buscador de alimentos
 
-Configurar `OFF_CONTACT_EMAIL` en el servidor con un correo operativo que se pueda enviar a Open Food Facts en el identificador `LajjoKalories/0.1.0 (correo)`. Sin correo válido, la consulta devuelve 503. No requiere clave.
+El diario abre **Buscar comida** con el cursor en el campo de búsqueda. Escribe un alimento, una marca o un código. Al elegir un resultado, la app muestra porciones, la hora y los nutrientes estimados. **Agregar al diario** guarda una copia con la cantidad en el nombre. Las actualizaciones del catálogo no cambian lo que ya registraste. Las recetas y los favoritos siguen siendo privados.
+
+En la portada puedes probar el mismo buscador sin iniciar sesión. La búsqueda se ejecuta en el navegador. Al entrar en el buscador se descarga un único archivo de marcas. Si la descarga falla, siguen disponibles los alimentos básicos y se ofrece reintentar. No enviamos a un proveedor cada nombre que escribes. La consulta mundial por código se reserva para el lector del diario con sesión.
+
+## Procedencia y actualización del catálogo
+
+- Los 102 alimentos básicos usan [USDA FoodData Central, SR Legacy, abril de 2018](https://fdc.nal.usda.gov/download-datasets/). El archivo `scripts/catalog/basics.tsv` asigna un nombre, un peso orientativo y sinónimos en español al código NDB. Cada ficha enlaza al registro FDC. Las medidas caseras son aproximadas. Buscar «marraqueta» también sugiere pan francés como referencia genérica.
+- Los 8.767 códigos de [chile.json](../public/catalog/chile.json) proceden de [Open Food Facts](https://world.openfoodfacts.org/data), extracto de diciembre de 2026. Esta base derivada se distribuye bajo [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) y se puede [descargar en JSON](https://lajjolab.com/lajjokalories/catalog/chile.json). Incluye fichas etiquetadas con Chile o con prefijo 780. El prefijo no prueba fabricación ni venta actual en Chile.
+- El generador comprobó dígito de control, nombre, presencia de los cuatro valores y coherencia aproximada entre energía y macros. No comprobamos las 8.767 etiquetas físicas. Los productos pueden cambiar de formulación. La unidad se infiere de la porción o del envase. Verifica g y ml en líquidos y polvos. Si no hay porción legible, se muestran directamente 50, 100 y 200 g o ml.
+
+Cada fila de marcas contiene código de barras (texto), nombre, marca, kcal, proteínas, carbohidratos, grasas, tamaño de porción opcional y unidad. Los cuatro nutrientes corresponden a 100 g o 100 ml. Los dos conjuntos se almacenan por separado y se consultan juntos en memoria.
+
+Para generar de nuevo los archivos desde la raíz, con Python 3 y sin datos de usuarios, ejecutar cada orden por separado. La exportación mundial ocupa más de 1 GB comprimida y cambia con el tiempo.
+
+```sh
+curl -fLO https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+python3 scripts/catalog/usda.py FoodData_Central_sr_legacy_food_csv_2018-04.zip
+set -o pipefail
+curl -fsSL https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz | gzip -dc | python3 scripts/catalog/openfoodfacts.py
+npx --no-install tsx --test tests/catalog.test.ts
+```
+
+Antes de publicar, revisar diferencias de cobertura y unidades, cambiar la versión de la URL en `src/app/catalog.tsx` y actualizar los recuentos. El volcado mundial queda fuera de Git.
+
+## Consulta externa por código
+
+La API se identifica con la URL pública del proyecto. Un correo operativo válido en `OFF_CONTACT_EMAIL` sustituye esa URL. Si el valor configurado tiene formato inválido, devuelve 503. No requiere clave.
 
 `GET /api/products?barcode=7800000000001` requiere sesión. Acepta un único parámetro con 8, 12, 13 o 14 dígitos ASCII y conserva los ceros iniciales. Solo se comprueba el formato. Se consulta la API v2 mundial con Chile y español como preferencias, sin excluir importaciones. Se prefiere el nombre en español y se admite el general.
 
