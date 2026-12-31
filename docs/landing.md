@@ -4,6 +4,14 @@
 
 La versión implementada abre con «¿Qué comiste hoy?» y permite [probar el catálogo](https://lajjolab.com/lajjokalories/#buscar) sin cuenta. La [revisión de la portada y el diario](revision-portada.md) recoge las decisiones de texto, diseño y pruebas. La pregunta sobre la palta introduce la demo. En escritorio el plato sigue el scroll y se reduce al ver el diario de ejemplo. En el teléfono se muestra la porción junto al selector. Las imágenes son ilustraciones fotorrealistas generadas para la app.
 
+## Partículas al desplazarse
+
+Las figuras del fondo se inspiran en el movimiento de [Vestige](https://vestige.cl/). Los dibujos son propios. Al bajar, los puntos forman una palta, una manzana, un código de barras, una llama, una mancuerna, un corazón y una hoja. Cada dibujo se coloca con su sección para que el recorrido se adapte al tamaño del buscador y de las respuestas abiertas.
+
+El componente `FoodParticles` solo se monta en la portada. Usa un lienzo 2D decorativo que deja pasar los clics. Dibuja como máximo una vez por cuadro al desplazarse o cambiar el tamaño. La superficie se limita a 2,4 millones de píxeles y en móvil se generan menos puntos. Al ocultar la pestaña se suspende el dibujo. Con «Reducir movimiento» se desactivan las partículas y el desplazamiento suave. No hay servicios ni recursos gráficos externos para este efecto.
+
+Para comprobarlo, baja hasta el buscador y vuelve al inicio. Repite con «Reducir movimiento». Abre una pregunta frecuente, comprueba la posición de la hoja sobre el precio y prueba la selección de una porción. El acceso y el diario se mantienen sin partículas.
+
 **Plataformas.** La app completa y su página pública deben funcionar en el navegador de un computador, iPhone y Android sin instalar nada. La instalación como PWA es opcional. Con la misma cuenta se debe poder registrar una comida en el teléfono y consultarla desde el computador. Si el equipo carece de cámara, ofrecer carga de archivo y entrada manual.
 
 ## Qué debe entender la persona

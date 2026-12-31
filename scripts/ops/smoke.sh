@@ -47,6 +47,9 @@ docker run --rm --network "$PROXY_NETWORK" -v "$tmp/root.crt:/tmp/root.crt:ro" \
     const page = await fetch(base);
     const html = await page.text();
     if (!page.ok || page.url !== base || !html.includes("/lajjokalories/_next/") || !html.includes("/lajjokalories/manifest.webmanifest")) throw Error("Página o recursos incorrectos "+page.status);
+    for (const shape of ["avocado","apple","barcode","flame","dumbbell","heart","leaf"]) {
+      if(!html.includes(`data-particles="${shape}"`))throw Error("Falta el anclaje de "+shape);
+    }
     const products=await (await fetch(base+"catalog/chile.json")).json();
     if(products.length<8000||!html.includes("Probar el buscador"))throw Error("Catálogo público incompleto");
     const manifest=await (await fetch(base+"manifest.webmanifest")).json()
@@ -97,7 +100,9 @@ docker compose exec -T app node invite.cjs sample@example.invalid | docker run -
     const landing=await (await fetch(root,{headers:{cookie}})).text();
     if(!landing.includes("¿Qué comiste")||!landing.includes("Mi diario")||landing.includes("Cerrar sesión"))throw Error("Portada con sesión");
     const access=await fetch(new URL("acceso",root),{headers:{cookie}});
-    if(access.url!==root.href+"diario"||!(await access.text()).includes("Cerrar sesión"))throw Error("Ingreso al diario");
+    const privatePage=await access.text();
+    if(access.url!==root.href+"diario"||!privatePage.includes("Cerrar sesión"))throw Error("Ingreso al diario");
+    if(privatePage.includes("data-particles="))throw Error("Fondo público en el diario privado");
     await post("sign-out",{},cookie);
     if((await diary()).status!==401)throw Error("Revocación");
     const locked=await fetch(new URL("diario",root),{headers:{cookie}});
