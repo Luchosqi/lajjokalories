@@ -806,3 +806,78 @@
   align-items: center;
   justify-content: center;
 }
+
+.page {
+  isolation: isolate;
+}
+:global(body):has(.page) {
+  position: relative;
+}
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+}
+.particles canvas {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+}
+
+.intro {
+  position: relative;
+}
+.fruit {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  right: 14%;
+  bottom: 18%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) {
+    scroll-behavior: smooth;
+  }
+  .page section[data-particles] {
+    scroll-margin-top: clamp(108px, 22svh, 185px);
+    border-top-color: transparent;
+  }
+}
+@media (max-width: 1080px) and (min-width: 761px) {
+  .fruit {
+    bottom: 11%;
+    right: 10%;
+  }
+}
+@media (max-width: 760px) {
+  .fruit {
+    position: relative;
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    justify-self: start;
+    bottom: 0;
+    right: auto;
+    margin: 0 0 73px 6%;
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .particles,
+  .fruit {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .example {
+    margin-top: 42px;
+    padding-top: 67px;
+  }
+  .page section[data-particles] {
+    scroll-margin-top: clamp(85px, 19svh, 140px);
+  }
+}

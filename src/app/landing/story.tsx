@@ -104,7 +104,7 @@ export function BreakfastStory({ children }: { children: ReactNode }) {
     <div ref={story} className={s.story}>
       {children}
       <div className={s.stage} aria-hidden="true" data-diary={diary}>
-        <div className={s.frame}>
+        <div className={s.frame} data-plate>
           <div className={s.plate}>
             {portions.map((name, index) =>
               index === 1 || index === portion ? (
@@ -143,7 +143,7 @@ export function BreakfastStory({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      <section className={s.example} id="ejemplo">
+      <section className={s.example} id="ejemplo" data-particles="apple">
         <div className={s.demoHeading}>
           <h2>
             ¿Cuánta palta <br />

@@ -12,6 +12,7 @@ import { appPath } from "@/paths";
 import { privateBeta } from "@/server/identity/beta";
 import { BreakfastStory, CopyNumber } from "./story";
 import { Catalog } from "../catalog";
+import { FoodParticles } from "./particles";
 import s from "./landing.module.css";
 
 const price = "$2.000 CLP al mes";
@@ -84,6 +85,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
   const closed = privateBeta();
   return (
     <main className={s.page} id="inicio">
+      <FoodParticles />
       <header className={s.header}>
         <a href="#inicio" className={s.brand}>
           <Flame aria-hidden="true" />
@@ -102,6 +104,11 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
       </header>
       <BreakfastStory>
         <div className={s.intro}>
+          <span
+            aria-hidden="true"
+            data-particles="avocado"
+            className={s.fruit}
+          />
           <h1>
             ¿Qué comiste
             <br />
@@ -127,7 +134,11 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           </a>
         </div>
       </BreakfastStory>
-      <section className={s.progress + " " + s.finder} id="buscar">
+      <section
+        data-particles="barcode"
+        className={s.progress + " " + s.finder}
+        id="buscar"
+      >
         <div>
           <h2>
             Busca el yogur <em>que compras siempre.</em>
@@ -148,7 +159,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           <Catalog preview />
         </div>
       </section>
-      <section className={s.progress + " " + s.day}>
+      <section data-particles="flame" className={s.progress + " " + s.day}>
         <div>
           <h2>
             ¿Cuánto me queda <em>para la once?</em>
@@ -190,7 +201,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           </dl>
         </div>
       </section>
-      <section id="progreso" className={s.progress}>
+      <section data-particles="dumbbell" id="progreso" className={s.progress}>
         <div>
           <h2>
             El jueves, <em>2.080 kcal.</em>
@@ -235,7 +246,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           </dl>
         </div>
       </section>
-      <section className={s.faq}>
+      <section data-particles="heart" className={s.faq}>
         <h2>Antes de empezar</h2>
         <div>
           {questions.map(([title, answer]) => (
@@ -249,7 +260,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           ))}
         </div>
       </section>
-      <section id="precio" className={s.price}>
+      <section data-particles="leaf" id="precio" className={s.price}>
         <h2>
           $2.000 <em>CLP al mes</em>
         </h2>
